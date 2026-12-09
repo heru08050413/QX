@@ -210,6 +210,18 @@ class ClashIsoAuditTests(unittest.TestCase):
 
     def test_six_pool_node_partition_and_junk_filter(self):
         groups = {g["name"]: g for g in CONFIG["proxy-groups"]}
+        self.assertEqual(groups["Gemini"]["proxies"][0], "家宽节点")
+        self.assertEqual(groups["AI"]["proxies"][0], "家宽节点")
+        self.assertNotIn("香港节点", groups["Gemini"]["proxies"])
+        self.assertNotIn("香港节点", groups["AI"]["proxies"])
+
+        home_inc = re.compile(groups["家宽节点"]["filter"])
+        home_exc = re.compile(groups["家宽节点"]["exclude-filter"])
+        for h_ok in ["Home-US", "Home-JP", "Home-KR", "美国-家宽-01", "住宅IP-US", "US-Residential-1"]:
+            self.assertTrue(home_inc.search(h_ok) and not home_exc.search(h_ok), h_ok)
+        for h_no in ["Home-HK", "香港-家宽", "Homepage-01", "Chrome-01", "US01", "剩余流量 88GB Home"]:
+            self.assertFalse(bool(home_inc.search(h_no) and not home_exc.search(h_no)), h_no)
+
         region_pools = ["美国节点", "香港节点", "台湾节点", "日本节点", "新加坡节点"]
         compiled = {}
         for name in region_pools + ["其他节点", "自动选择", "全部节点"]:
@@ -476,6 +488,27 @@ class ClashIsoAuditTests(unittest.TestCase):
                 evaluate_rule(rules, host, "TCP", 443, active_sets=("YouTube", "Google")),
                 "谷歌服务",
                 host,
+            )
+
+        # Dedicated Gemini routes (Web + AI Studio + NotebookLM + iOS native gRPC) hit Gemini group (residential default) before Google & 国内
+        for g_host in [
+            "gemini.google.com",
+            "aistudio.google.com",
+            "ai.google.dev",
+            "generativelanguage.googleapis.com",
+            "notebooklm.google",
+            "notebooklm.google.com",
+            "labs.google",
+            "geller-pa.googleapis.com",
+            "robinfrontend-pa.googleapis.com",
+            "gemini.gstatic.com",
+            "alkalicore-pa.clients6.google.com",
+            "webchannel-alkalimakersuite-pa.clients6.google.com",
+        ]:
+            self.assertEqual(
+                evaluate_rule(rules, g_host, "TCP", 443, active_sets=("Google", "国内")),
+                "Gemini",
+                g_host,
             )
 
         # AI agents, Claude Web, Grok, Muse, Discord, Notion beat 国内 ruleset (today.ai is in cn.mrs!)

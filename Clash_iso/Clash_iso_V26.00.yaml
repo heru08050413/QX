@@ -136,11 +136,12 @@ dns:
       - https://1.12.12.12/dns-query
 
 # ---------------------------------------------------------------------
-# 自建节点:去掉 # 号并填写。名字里带地区词(如 美国 / US / 🇺🇸)会进对应地区池,
-# 不带就进「其他节点」。无论哪种,都在「自动选择」「全部节点」里。
+# 自建节点:去掉 # 号并填写。名字里带 Home- / 家宽 / 住宅 会自动进「家宽节点」(AI 与 Gemini 默认首选),
+# 带地区词(如 美国 / US / 🇺🇸)同时进对应地区池,不带五区词(如 Home-KR)同时进「其他节点」。
+# 注:Xray-core v26.9.8+ 服务端强制要求 REALITY 开启 support-x25519mlkem768: true。
 # ---------------------------------------------------------------------
 proxies:
-  # - name: "🇺🇸 自建-洛杉矶"
+  # - name: "Home-US"
   #   type: vless
   #   server: your.server.com
   #   port: 443
@@ -149,11 +150,12 @@ proxies:
   #   tls: true
   #   udp: true
   #   flow: xtls-rprx-vision
-  #   servername: your.server.com
+  #   servername: www.apple.com
   #   client-fingerprint: chrome
   #   reality-opts:
   #     public-key: YOUR_PUBLIC_KEY
   #     short-id: YOUR_SHORT_ID
+  #     support-x25519mlkem768: true
   #
   # - name: "自建-Hysteria2"
   #   type: hysteria2
@@ -197,18 +199,23 @@ proxy-providers:
 proxy-groups:
   - name: 节点选择
     type: select
-    proxies: [美国节点, 自动选择, 香港节点, 台湾节点, 日本节点, 新加坡节点, 其他节点, 全部节点, DIRECT]
+    proxies: [美国节点, 家宽节点, 自动选择, 香港节点, 台湾节点, 日本节点, 新加坡节点, 其他节点, 全部节点, DIRECT]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
+
+  - name: Gemini
+    type: select
+    proxies: [家宽节点, 美国节点, 日本节点, 新加坡节点, 台湾节点, 自动选择, 全部节点]
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png
+
+  - name: AI
+    type: select
+    proxies: [家宽节点, 美国节点, 日本节点, 新加坡节点, 台湾节点, 自动选择, 全部节点]
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png
 
   - name: YouTube
     type: select
     proxies: [美国节点, 日本节点, 新加坡节点, 台湾节点, 香港节点, 自动选择, 全部节点]
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
-
-  - name: AI
-    type: select
-    proxies: [美国节点, 日本节点, 新加坡节点, 台湾节点, 自动选择, 全部节点]
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png
 
   - name: 谷歌服务
     type: select
@@ -269,6 +276,20 @@ proxy-groups:
     include-all: true
     exclude-filter: "(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|expire|traffic|reset"
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png
+
+  # 家宽池(专供 Gemini / AI 纯净住宅出口:自动收录 Home-US / Home-JP / Home-KR / 家宽 / 住宅,并排除香港以防 AI 封区)
+  - name: 家宽节点
+    type: url-test
+    include-all: true
+    filter: "(?i)家宽|家寬|住宅|(?:^|[^a-z])(?:home|residential)(?:$|[^a-z])"
+    exclude-filter: "(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|expire|traffic|reset|🇭🇰|香港|深港|沪港|京港|(?:^|[^a-z])(?:hk|hkg|hong[ _-]?kong)(?:$|[^a-z])"
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 300
+    tolerance: 100
+    timeout: 5000
+    lazy: true
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/VIP.png
 
   - name: 美国节点
     type: url-test
@@ -736,9 +757,31 @@ rules:
   - AND,((DOMAIN-SUFFIX,ytimg.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN-SUFFIX,ggpht.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
 
-  # AI(放在 Google 前面,Gemini 才不会被 Google 规则截走)
+  # Gemini 专属(独立走默认「家宽节点」的 Gemini 组,覆盖 Web / AI Studio / NotebookLM / iOS 原生 gRPC 接口,排在 AI 与 Google 前面)
+  - DOMAIN,geller-pa.googleapis.com,Gemini
+  - DOMAIN,robinfrontend-pa.googleapis.com,Gemini
+  - DOMAIN,gemini.gstatic.com,Gemini
+  - DOMAIN,alkalicore-pa.clients6.google.com,Gemini
+  - DOMAIN,alkalimakersuite-pa.clients6.google.com,Gemini
+  - DOMAIN,alkalimakersuite.google.com,Gemini
+  - DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com,Gemini
+  - DOMAIN,generativeai-pa.googleapis.com,Gemini
+  - DOMAIN,proactivebackend-pa.googleapis.com,Gemini
+  - DOMAIN,ai.google.dev,Gemini
+  - DOMAIN-SUFFIX,gemini.google.com,Gemini
+  - DOMAIN-SUFFIX,bard.google.com,Gemini
+  - DOMAIN-SUFFIX,aistudio.google.com,Gemini
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini
+  - DOMAIN-SUFFIX,makersuite.google.com,Gemini
+  - DOMAIN-SUFFIX,notebooklm.google,Gemini
+  - DOMAIN-SUFFIX,notebooklm.google.com,Gemini
+  - DOMAIN-SUFFIX,labs.google,Gemini
+  - DOMAIN-SUFFIX,deepmind.com,Gemini
+  - DOMAIN-SUFFIX,deepmind.google,Gemini
+  - RULE-SET,Gemini,Gemini
+
+  # AI(默认优先走「家宽节点」,放在 Google 前面)
   - RULE-SET,OpenAI,AI
-  - RULE-SET,Gemini,AI
   - RULE-SET,Claude,AI
   - RULE-SET,AI海外,AI
   - DOMAIN-SUFFIX,claude.com,AI

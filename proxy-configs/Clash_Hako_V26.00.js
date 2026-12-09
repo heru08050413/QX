@@ -1,9 +1,9 @@
 /*
- * QX / Clash by Hako — V26.00 revision 4, 2026-11-27.
+ * QX / Clash by Hako — V26.00 revision 5, 2026-12-09.
  * Import as an Override Script, NOT as an airport subscription or YAML profile.
  * main(config) consumes an airport's full Clash/mihomo profile with proxies.
- * Preserves validated encrypted DNS/TUN and credentials; auto-hardens missing or plaintext DNS,
- * enables domain sniffer & fast cellular keep-alive, and blocks HTTPDNS + splash API QUIC escapes.
+ * Auto-builds QXH-家宽 residential pool (for Home-* / 家宽 nodes, with automatic X25519MLKEM768 Reality support)
+ * and dedicated QXH-Gemini + QXH-AI routing; hardens DNS/sniffer and blocks HTTPDNS + splash API QUIC escapes.
  * See Clash_Hako_README.md for scope, installation and actual test boundaries.
  */
 function main(config) {
@@ -28,6 +28,13 @@ function main(config) {
     names[p.name] = p;
     // Never ship disabled TLS verification from an airport into the working copy.
     if (Object.prototype.hasOwnProperty.call(p, "skip-cert-verify")) p["skip-cert-verify"] = false;
+    // Modern Xray-core (v26.9.8+) residential/self-hosted VLESS Reality servers mandate X25519MLKEM768 hybrid key exchange.
+    if (/(?:^|[^a-z])(?:home|residential)(?=$|[^a-z])|家宽|家寬|住宅|自建/i.test(p.name) && object(p["reality-opts"])) {
+      if (!Object.prototype.hasOwnProperty.call(p["reality-opts"], "support-x25519mlkem768")) {
+        p["reality-opts"]["support-x25519mlkem768"] = true;
+      }
+      if (!p["client-fingerprint"]) p["client-fingerprint"] = "chrome";
+    }
   });
   var visited = Object.create(null), visiting = Object.create(null);
   function checkChain(name) {
@@ -47,8 +54,8 @@ function main(config) {
   var junk = /剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|expire|traffic|reset/i;
   var poolNodes = all.filter(function (n) { return !junk.test(n); });
   if (!poolNodes.length) poolNodes = all;
-  var G = "QXH-代理", MAN = "QXH-手动", AUTO = "QXH-自动";
-  var YT = "QXH-YouTube", YTF = "QXH-YT故障转移", AI = "QXH-AI";
+  var G = "QXH-代理", MAN = "QXH-手动", AUTO = "QXH-自动", HOME = "QXH-家宽";
+  var YT = "QXH-YouTube", YTF = "QXH-YT故障转移", GEMINI = "QXH-Gemini", AI = "QXH-AI";
   var GOOGLE = "QXH-Google", TG = "QXH-Telegram", ADS = "QXH-广告";
   var google = "https://www.gstatic.com/generate_204";
   var groups = [];
@@ -88,15 +95,27 @@ function main(config) {
   }
   check(AUTO, "url-test", poolNodes, google, 300);
   check(YTF, "fallback", ytGroups, google, 120);
-  // AI: stable priority rather than fastest-node rotation; no silent DIRECT fallback.
+  // Dedicated residential pool (Home-US / Home-JP / Home-KR / 家宽 / 住宅), excluding HK so Gemini & AI never hit HK IPs.
+  var hkRx = regions[3][1];
+  var homeRx = /(?:^|[^a-z])(?:home|residential)(?=$|[^a-z])|家宽|家寬|住宅/i;
+  var homeNodes = poolNodes.filter(function (n) { return homeRx.test(n) && !hkRx.test(n); });
+  if (homeNodes.length) check(HOME, "url-test", homeNodes, google, 300);
+  // AI & Gemini: prioritize residential pool when present, then stable non-HK priority; no silent DIRECT fallback.
   var aiNodes = [].concat(buckets.US, buckets.JP, buckets.SG, buckets.TW);
   if (aiNodes.length) check("QXH-AI稳定", "fallback", aiNodes, google, 300);
   var aiRegions = ["US", "JP", "SG", "TW"].filter(function (r) { return buckets[r].length; })
     .map(function (r) { return "QXH-" + r; });
-  select(G, [AUTO, MAN].concat(regionGroups));
+  var aiCandidates = [];
+  if (homeNodes.length) aiCandidates.push(HOME);
+  if (aiNodes.length) aiCandidates.push("QXH-AI稳定");
+  if (!aiCandidates.length) aiCandidates.push("REJECT");
+  aiCandidates.push(MAN);
+  aiCandidates = aiCandidates.concat(aiRegions);
+  select(G, [AUTO].concat(homeNodes.length ? [HOME] : [], [MAN], regionGroups));
+  select(GEMINI, aiCandidates.slice());
+  select(AI, aiCandidates.slice());
   select(YT, [YTF, MAN].concat(ytGroups));
-  select(AI, [aiNodes.length ? "QXH-AI稳定" : "REJECT", MAN].concat(aiRegions));
-  select(GOOGLE, [G, MAN].concat(regionGroups));
+  select(GOOGLE, [G].concat(homeNodes.length ? [HOME] : [], [MAN], regionGroups));
   select(TG, [G, MAN]);
   // PASS is intentional: disabling ad rejection resumes subsequent routing, not DIRECT.
   select(ADS, ["REJECT", "PASS"]);
@@ -197,7 +216,16 @@ function main(config) {
     rules.push("AND,((DOMAIN-SUFFIX," + d + "),(NETWORK,UDP),(DST-PORT,443)),REJECT");
   });
   rules.push("AND,((DOMAIN,youtubei-att.googleapis.com),(NETWORK,UDP),(DST-PORT,443)),REJECT");
-  ["OpenAI", "Gemini", "Claude"].forEach(function (n) { rules.push("RULE-SET,QXH-" + n + "," + AI); });
+  // Dedicated Gemini Web / AI Studio / NotebookLM / iOS native gRPC endpoints route to QXH-Gemini (residential first) before general AI & Google.
+  ["geller-pa.googleapis.com", "robinfrontend-pa.googleapis.com", "gemini.gstatic.com",
+    "alkalicore-pa.clients6.google.com", "alkalimakersuite-pa.clients6.google.com", "alkalimakersuite.google.com",
+    "webchannel-alkalimakersuite-pa.clients6.google.com", "generativeai-pa.googleapis.com",
+    "proactivebackend-pa.googleapis.com", "ai.google.dev"].forEach(function (d) { rules.push("DOMAIN," + d + "," + GEMINI); });
+  ["gemini.google.com", "bard.google.com", "aistudio.google.com", "generativelanguage.googleapis.com",
+    "makersuite.google.com", "notebooklm.google", "notebooklm.google.com", "labs.google",
+    "deepmind.com", "deepmind.google"].forEach(function (d) { domain(d, GEMINI); });
+  rules.push("RULE-SET,QXH-Gemini," + GEMINI);
+  ["OpenAI", "Claude"].forEach(function (n) { rules.push("RULE-SET,QXH-" + n + "," + AI); });
   // Route Claude Web, Grok/Muse(Meta AI)/Hark/Wabi/Cue/Today and AI agents to QXH-AI before CN ruleset.
   ["claude.com", "claudeusercontent.com", "x.ai", "grok.com", "muse.ai", "meta.ai", "metaaivm.com",
     "hark.com", "gethark.ai", "wabi.ai", "cueai.app", "manus.im", "manus.ai",
@@ -280,7 +308,7 @@ function main(config) {
   }
   out.profile = Object.assign({}, out.profile || {}, {"store-selected":true});
   out["proxy-groups"] = groups;
-  var displayOrder = [G, YT, AI, GOOGLE, TG, ADS, MAN];
+  var displayOrder = [G, GEMINI, AI, YT, GOOGLE, TG, ADS, HOME, MAN];
   out["proxy-groups"].sort(function (a, b) {
     var ai = displayOrder.indexOf(a.name), bi = displayOrder.indexOf(b.name);
     return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);

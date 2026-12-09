@@ -381,9 +381,19 @@ Assert-True (!$active.Contains('DOMAIN-SUFFIX,weixin.qq.com,DIRECT') -or
 # 2026-10-29 simplification: no YouTube-specific groups and no stable pools.
 # Generic region pools (plus 其他节点 and nested AutoSelect) probe Google over HTTPS.
 Assert-True (@($active | Where-Object { $_ -match '^YT-.+ = ' }).Count -eq 0) 'YouTube-specific groups are back'
-foreach ($name in @('香港节点', '台湾节点', '日本节点', '新加坡节点', '美国节点', '其他节点')) {
+foreach ($name in @('家宽节点', '香港节点', '台湾节点', '日本节点', '新加坡节点', '美国节点', '其他节点')) {
     $group = @($active | Where-Object { $_.StartsWith("$name = ") })
-    Assert-True ($group.Count -eq 1 -and $group[0].StartsWith("$name = url-test, url=https://www.gstatic.com/generate_204, interval=600, tolerance=100, timeout=5,")) "Region pool must probe Google over HTTPS at 600s/100ms: $name"
+    Assert-True ($group.Count -eq 1 -and $group[0].StartsWith("$name = url-test, url=https://www.gstatic.com/generate_204, interval=600, tolerance=100, timeout=5,")) "Region/residential pool must probe Google over HTTPS at 600s/100ms: $name"
+}
+$homeGroupLine = @($active | Where-Object { $_.StartsWith('家宽节点 = ') })[0]
+$homePattern = ($homeGroupLine -split 'policy-regex-filter=', 2)[1]
+foreach ($name in @('Home-US', 'Home-JP', 'Home-KR', '美国-家宽-01', '住宅IP-US')) {
+    Assert-True ([regex]::IsMatch($name, $homePattern)) "家宽节点 missed residential fixture: $name"
+    $regexChecks++
+}
+foreach ($name in @('Home-HK', '香港-家宽', 'Homepage 01', 'US01', '剩余流量 100GB Home')) {
+    Assert-True (![regex]::IsMatch($name, $homePattern)) "家宽节点 admitted excluded fixture: $name"
+    $regexChecks++
 }
 $otherGroupLine = @($active | Where-Object { $_.StartsWith('其他节点 = ') })[0]
 $otherPattern = ($otherGroupLine -split 'policy-regex-filter=', 2)[1]
@@ -410,8 +420,9 @@ foreach ($name in @('🇭🇰 香港 01', '🇹🇼 台湾 01', '🇯🇵 日本
 }
 Assert-True ($active.Contains('AutoSelect = url-test, 香港节点, 台湾节点, 日本节点, 新加坡节点, 美国节点, 其他节点, url=https://www.gstatic.com/generate_204, interval=600, tolerance=100, timeout=5')) 'AutoSelect nested url-test signature changed'
 foreach ($sig in @(
-    'Proxy = select, 美国节点, AutoSelect, 香港节点, 台湾节点, 日本节点, 新加坡节点, 其他节点, DIRECT',
-    'AI = select, 美国节点, 新加坡节点, 日本节点, AutoSelect',
+    'Proxy = select, 美国节点, 家宽节点, AutoSelect, 香港节点, 台湾节点, 日本节点, 新加坡节点, 其他节点, DIRECT',
+    'AI = select, 家宽节点, 美国节点, 新加坡节点, 日本节点, AutoSelect',
+    '谷歌AI = select, 家宽节点, 美国节点, 日本节点, 新加坡节点, 台湾节点, AutoSelect',
     'Spotify = select, 新加坡节点, 香港节点, 日本节点, 美国节点, AutoSelect',
     'Final = select, DIRECT, Proxy'
 )) {
@@ -476,7 +487,7 @@ function Resolve-DefaultPool([string]$Name, [hashtable]$Selections = @{}) {
     Resolve-DefaultPool $choice $Selections
 }
 $expectedDefaults = @{
-    Proxy='美国节点'; AI='美国节点'; 谷歌AI='美国节点'; Meta='美国节点';
+    Proxy='美国节点'; AI='家宽节点'; 谷歌AI='家宽节点'; Meta='美国节点';
     YouTube='美国节点'; Netflix='美国节点'; Spotify='新加坡节点'; TikTok='美国节点';
     Telegram='美国节点'; Instagram='美国节点'; Twitter='美国节点';
     苹果服务='DIRECT'; 微软服务='DIRECT'; 哔哩哔哩='DIRECT'; Final='DIRECT'

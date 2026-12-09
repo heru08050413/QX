@@ -33,8 +33,9 @@ V26.00 / revision 4 · 2026-11-27。目标客户端：用户提供的 iOS **1.0.
 | 入口 | 默认行为 |
 | --- | --- |
 | `QXH-代理` | 全可用节点（自动过滤信息条）按 Google 204 探针自动测速，300 秒、100 ms 切换容差；可手动固定 |
+| `QXH-Gemini` | 存在 `Home-*`/家宽节点时**默认优先走 `QXH-家宽` 自动测速池**（并自动为家宽 Reality 节点补齐 `support-x25519mlkem768: true`），其次 `QXH-AI稳定`；覆盖 Gemini Web / AI Studio / NotebookLM / iOS 原生 gRPC 接口 |
 | `QXH-YouTube` | JP → SG → TW → HK → US → OTHER 的单层地区故障转移（与地区池共用 Google 探针，消除双倍重复测速） |
-| `QXH-AI` | 美国 → 日本 → 新加坡 → 台湾节点的顺序故障转移，避免按最快延迟频繁轮换出口 |
+| `QXH-AI` | 存在家宽节点时**默认优先走 `QXH-家宽`**，其次美国 → 日本 → 新加坡 → 台湾节点的顺序故障转移；无香港与静默直连回退 |
 | `QXH-Google` | 默认通用代理，与 YouTube / AI 组完全隔离（纯港节点机场不阻断 Google 登录）；Google 账户认证与 FCM 归此组 |
 | `QXH-Telegram` | 通用代理；域名和 Telegram IP 均有分流 |
 | `QXH-广告` | 默认 REJECT；临时选 PASS 后继续匹配后面的规则，不会把全部广告域名改为直连 |

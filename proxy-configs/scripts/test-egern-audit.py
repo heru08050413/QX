@@ -107,10 +107,18 @@ def validate_overhaul_contracts(cfg):
     assert auto['policies'] == ['香港', '台湾', '日本', '新加坡', '美国', '其他']
     assert 'flatten' not in auto and 'filter' not in auto
     assert auto['interval'] == 600 and auto['tolerance'] == 100 and auto['timeout'] == 5
-    assert '其他' in body(group(cfg, 'Proxy'))['policies']
-    for pool in ('香港', '台湾', '日本', '新加坡', '美国', '其他'):
+    assert '其他' in body(group(cfg, 'Proxy'))['policies'] and '家宽节点' in body(group(cfg, 'Proxy'))['policies']
+    for pool in ('香港', '台湾', '日本', '新加坡', '美国', '其他', '家宽节点'):
         pg = body(group(cfg, pool))
         assert pg['interval'] == 600 and pg['tolerance'] == 100 and pg['timeout'] == 5, pool
+    home_filter = body(group(cfg, '家宽节点'))['filter']
+    for h_ok in ('Home-US', 'Home-JP', 'Home-KR', '美国-家宽', '住宅IP'):
+        assert re.search(home_filter, h_ok), f'家宽节点 missed {h_ok}'
+    for h_no in ('Home-HK', '香港-家宽', 'Homepage 01', 'US01', '剩余流量 10GB Home'):
+        assert not re.search(home_filter, h_no), f'家宽节点 admitted {h_no}'
+    assert body(group(cfg, 'Gemini'))['policies'][0] == '家宽节点'
+    assert body(group(cfg, 'AI'))['policies'][0] == '家宽节点'
+    assert '香港' not in body(group(cfg, 'Gemini'))['policies']
     assert 'https://9.9.9.9/dns-query' in foreign_doh
     for sample in ('Network 01', 'Twitter 解锁', 'Ukraine 01', '🇬🇧 UK 01'):
         assert re.search(body(group(cfg, '其他'))['filter'], sample), f'Missing from 其他: {sample}'
@@ -249,7 +257,8 @@ class Audit(unittest.TestCase):
         for gone in ('YT-Auto', 'StableSelect', '美国稳定', '日本稳定', '新加坡稳定', 'StableFallback'):
             self.assertNotIn(gone, names)
         self.assertEqual(body(group(self.config, 'YouTube'))['policies'][0], '美国')
-        self.assertEqual(body(group(self.config, 'Gemini'))['policies'][0], '美国')
+        self.assertEqual(body(group(self.config, 'Gemini'))['policies'][0], '家宽节点')
+        self.assertEqual(body(group(self.config, 'AI'))['policies'][0], '家宽节点')
 
     def test_us_filters(self):
         yes = ['US', 'USA', 'us-01', 'US01', 'USA01', '机场-US-01', '美国01', '🇺🇸 01',

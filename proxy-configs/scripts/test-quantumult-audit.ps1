@@ -47,8 +47,8 @@ function Check([string]$Text) {
     }
     Assert ($groups['YouTube'].Members[0] -eq '美国节点') 'Wrong YouTube default'
     Assert ($ytGroup -in $s['policy']) 'Invalid YouTube benchmark contract'
-    Assert ($groups['Gemini'].Members[0] -eq '美国节点') 'Wrong Gemini default'
-    Assert ($groups['人工智能'].Members[0] -eq '狮城节点') 'Changed general AI default'
+    Assert ($groups['Gemini'].Members[0] -eq '家宽节点') 'Wrong Gemini default (must be 家宽节点)'
+    Assert ($groups['人工智能'].Members[0] -eq '家宽节点') 'Wrong general AI default (must be 家宽节点)'
     Assert ($groups['谷歌服务'].Members[0] -eq '狮城节点') 'Changed Google default'
     Assert (-not ($groups['YouTube'].Members -contains '谷歌服务')) 'YouTube group must not offer 谷歌服务'
     foreach ($name in @('美国稳定','日本稳定','狮城稳定')) {
@@ -111,7 +111,9 @@ function Check([string]$Text) {
     Assert ($groups.ContainsKey('其他节点') -and ($groups['兜底策略'].Members -contains '其他节点')) '其他节点 pool missing or not wired into 兜底策略'
     $otRx = ($groups['其他节点'].Members | Where-Object { $_.StartsWith('server-tag-regex=') }).Substring(17)
     Assert ([regex]::IsMatch('🇬🇧 UK 01', $otRx) -and [regex]::IsMatch('Network 01', $otRx) -and ![regex]::IsMatch('US01', $otRx) -and ![regex]::IsMatch('剩余流量 10GB', $otRx)) '其他节点 regex boundary broken'
-    foreach ($pool in @('自动选择','香港节点','台湾节点','美国节点','日本节点','韩国节点','狮城节点','其他节点')) {
+    $homeRx = ($groups['家宽节点'].Members | Where-Object { $_.StartsWith('server-tag-regex=') }).Substring(17)
+    Assert ([regex]::IsMatch('Home-US', $homeRx) -and [regex]::IsMatch('Home-JP', $homeRx) -and [regex]::IsMatch('Home-KR', $homeRx) -and ![regex]::IsMatch('Home-HK', $homeRx) -and ![regex]::IsMatch('剩余流量 10GB Home', $homeRx)) '家宽节点 regex boundary broken'
+    foreach ($pool in @('自动选择','家宽节点','香港节点','台湾节点','美国节点','日本节点','韩国节点','狮城节点','其他节点')) {
         Assert (($groups[$pool].Members -contains 'check-interval=600') -and ($groups[$pool].Members -contains 'tolerance=100')) "Pool $pool must use check-interval=600, tolerance=100"
     }
     foreach ($secRule in @('host, cloudflare-dns.com, 兜底策略','host, dns.google, 兜底策略','ip-cidr, 1.1.1.1/32, 兜底策略, no-resolve','host, dig.bdurl.net, reject','host-suffix, ts.net, direct','host-suffix, cmpassport.com, direct')) {
@@ -165,6 +167,7 @@ $mutations=[ordered]@{
     plainDns=@('server=/amplifi.lan/system','server=/dl.google.com/119.29.29.29')
     globalDrop=@('tag=全球加速, force-policy=兜底策略, update-interval=604800, opt-parser=false, enabled=true','tag=全球加速, force-policy=兜底策略, update-interval=604800, opt-parser=false, enabled=false')
     poolTol=@('check-interval=600, tolerance=100','check-interval=900, tolerance=200')
+    geminiHome=@('static=Gemini, 家宽节点, 美国节点','static=Gemini, 美国节点')
 }
 foreach ($name in $mutations.Keys) {
     $bad=$source.Replace($mutations[$name][0],$mutations[$name][1]); Assert ($bad -cne $source) "Mutation did not apply: $name"

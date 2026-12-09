@@ -101,7 +101,7 @@ def validate(c, is_merged=False):
         assert fip_bypass in dns['fake-ip-filter'], fip_bypass
 
     groups = {g['name']: g for g in c['proxy-groups']}
-    assert len(groups) == len(c['proxy-groups']) == 20
+    assert len(groups) == len(c['proxy-groups']) == 22
     builtins = {'DIRECT', 'REJECT', 'REJECT-DROP'}
 
     def walk(name, stack):
@@ -112,11 +112,12 @@ def validate(c, is_merged=False):
                 walk(dest, stack | {name})
 
     regions = {'美国节点', '日本节点', '新加坡节点', '台湾节点', '香港节点'}
-    pools = regions | {'稳定切换', '手动节点', '其他节点'}
+    filtered_pools = regions | {'家宽节点'}
+    pools = filtered_pools | {'稳定切换', '手动节点', '其他节点'}
     for name, g in groups.items():
         walk(name, set())
-        if name in regions:
-            assert 'filter' in g and 'exclude-filter' in g, f'{name} must filter region and exclude junk'
+        if name in filtered_pools:
+            assert 'filter' in g and 'exclude-filter' in g, f'{name} must filter and exclude junk'
             assert '(?!' not in g['filter'] and '(?!' not in g['exclude-filter']
         elif name in {'稳定切换', '手动节点', '其他节点'}:
             assert 'filter' not in g and 'exclude-filter' in g, f'{name} must only carry exclude-filter'
@@ -142,14 +143,23 @@ def validate(c, is_merged=False):
         for junk in ('剩余流量 100GB', '到期时间 2027-01-01', '官网地址 example.com', '套餐重置'):
             assert excl_rx.search(junk), f'{name} failed to exclude {junk}'
         assert not excl_rx.search('KR-Home'), f'{name} wrongly excluded KR-Home'
-        if name != '其他节点':
+        if name not in {'其他节点', '家宽节点'}:
             assert not excl_rx.search('US-1') and not excl_rx.search('SG-1')
+    home_rx = re.compile(groups['家宽节点']['filter'])
+    home_excl = re.compile(groups['家宽节点']['exclude-filter'])
+    for h_ok in ('Home-US', 'Home-JP', 'Home-KR', '美国-家宽', '住宅IP-US'):
+        assert home_rx.search(h_ok) and not home_excl.search(h_ok), h_ok
+    for h_no in ('Home-HK', '香港-家宽', 'Homepage-1', 'US-1', '剩余流量 10GB Home'):
+        assert not (home_rx.search(h_no) and not home_excl.search(h_no)), h_no
     assert groups['手动节点']['type'] == 'select'
 
-    for name in ('默认代理', 'YouTube', 'AI', 'Google', '社交媒体', '国际媒体'):
+    for name in ('默认代理', 'YouTube', 'Google', '社交媒体', '国际媒体'):
         assert groups[name]['proxies'][0] == '美国节点', name
-    assert '香港节点' not in groups['AI']['proxies'] and 'DIRECT' not in groups['AI']['proxies']
-    assert 'include-all' not in groups['AI'] and 'use' not in groups['AI']
+    for name in ('Gemini', 'AI'):
+        assert groups[name]['proxies'][0] == '家宽节点', name
+        assert '香港节点' not in groups[name]['proxies'] and 'DIRECT' not in groups[name]['proxies']
+        assert 'include-all' not in groups[name] and 'use' not in groups[name]
+
     assert groups['Spotify']['proxies'][0] == '新加坡节点'
     assert groups['Telegram']['proxies'][0] == '新加坡节点'
     assert groups['Apple']['proxies'][0] == 'DIRECT'
@@ -158,7 +168,7 @@ def validate(c, is_merged=False):
     assert groups['兜底流量']['proxies'] == ['默认代理', 'DIRECT']
 
     rps = c['rule-providers']
-    assert len(rps) == 19
+    assert len(rps) == 20
     paths = set()
     for name, rp in rps.items():
         assert rp['format'] == 'mrs', name
@@ -217,7 +227,8 @@ def validate(c, is_merged=False):
         assert rules.index(req_idx_host) < rules.index('RULE-SET,Ads,广告过滤'), req_idx_host
     assert rules.index('AND,((DOMAIN,api.zhihu.com),(NETWORK,udp),(DST-PORT,443)),REJECT') < rules.index('DOMAIN,api.zhihu.com,DIRECT')
     assert rules.index('AND,((DOMAIN,sdkapp.uve.weibo.com),(NETWORK,udp),(DST-PORT,443)),REJECT') < rules.index('DOMAIN,sdkapp.uve.weibo.com,DIRECT')
-    assert rules.index('DOMAIN,gemini.google.com,AI') < rules.index('RULE-SET,Google,Google')
+    assert rules.index('DOMAIN-SUFFIX,gemini.google.com,Gemini') < rules.index('RULE-SET,Google,Google')
+    assert rules.index('DOMAIN,geller-pa.googleapis.com,Gemini') < rules.index('RULE-SET,Google,Google')
     assert rules.index('DOMAIN,copilot.microsoft.com,AI') < rules.index('RULE-SET,Microsoft,Microsoft')
     assert rules.index('DOMAIN-SUFFIX,bing.com,默认代理') < rules.index('RULE-SET,Microsoft,Microsoft')
     assert rules.index('DOMAIN-SUFFIX,github.com,默认代理') < rules.index('RULE-SET,Microsoft,Microsoft')
@@ -373,7 +384,9 @@ class Audit(unittest.TestCase):
             'umc.danuoyi.alicdn.com': 'REJECT-DROP', 'Aisou.ialicdn.com': 'REJECT-DROP',
             'xz.fbcdn.net': 'REJECT-DROP',
             'appcloud.zhihu.com': '广告过滤', 'ads-img-qc.xhscdn.com': '广告过滤',
-            'gemini.google.com': 'AI', 'generativelanguage.googleapis.com': 'AI',
+            'gemini.google.com': 'Gemini', 'generativelanguage.googleapis.com': 'Gemini',
+            'geller-pa.googleapis.com': 'Gemini', 'robinfrontend-pa.googleapis.com': 'Gemini',
+            'notebooklm.google': 'Gemini', 'ai.google.dev': 'Gemini',
             'chatgpt.com': 'AI', 'copilot.microsoft.com': 'AI', 'claude.com': 'AI',
             'sydney.bing.com': 'AI', 'wabi.ai': 'AI', 'hark.com': 'AI',
             'cueai.app': 'AI', 'muse.ai': 'AI', 'today.ai': 'AI', 'grok.com': 'AI',

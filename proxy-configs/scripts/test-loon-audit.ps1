@@ -69,7 +69,7 @@ function Check-Config([string]$Source) {
     $removed = @('YT-Auto','稳定选择','StableFallback','香港稳定','日本稳定','美国稳定','狮城稳定','大陆网址','微信消息','微博服务','小红书','大陆抖音','Instagram','Twitter','脸书服务','Line通讯','迪士尼','Netflix','Spotify','Github','国内服务','哔哩哔哩')
     foreach ($name in $removed) { Assert (!$groups.ContainsKey($name)) "Removed group reintroduced: $name" }
     $probing = @($groups.Keys | Where-Object { $groups[$_][0] -in @('url-test','fallback') })
-    Assert ($probing.Count -eq 8) "Expected 8 probe groups, got $($probing.Count)"
+    Assert ($probing.Count -eq 9) "Expected 9 probe groups (incl. 家宽节点), got $($probing.Count)"
     foreach ($name in $probing) {
         Assert (('interval = 600' -in $groups[$name]) -and ('tolerance = 100' -in $groups[$name])) "Probe group must use 600s/100ms: $name"
     }
@@ -77,10 +77,11 @@ function Check-Config([string]$Source) {
     Assert ($groups['油管视频'][1] -eq '美国节点') 'Wrong YouTube default'
     Assert ($groups['谷歌服务'][1] -eq '自动选择') 'Google default coupled to YouTube'
     Assert (-not ($groups['油管视频'] -contains '谷歌服务')) 'YouTube group must not offer the Google group'
-    Assert ($groups['Gemini'][1] -eq '美国节点') 'Wrong Gemini default'
+    Assert ($groups['Gemini'][1] -eq '家宽节点') 'Wrong Gemini default (must be 家宽节点)'
+    Assert ($groups['人工智能'][1] -eq '家宽节点') 'Wrong AI default (must be 家宽节点)'
     Assert (($s['Remote Rule'] | Where-Object { $_ -match 'BiliBili.list' }) -match 'policy=DIRECT') 'Domestic apps must go DIRECT'
-    Assert ('其他节点' -in $groups['自动选择'] -and '其他节点' -in $groups['代理节点']) 'Local/unlabelled nodes must stay reachable'
-    foreach ($pool in @('自动选择','香港节点','台湾节点','日本节点','狮城节点','美国节点','韩国节点','其他节点')) {
+    Assert ('其他节点' -in $groups['自动选择'] -and '其他节点' -in $groups['代理节点'] -and '家宽节点' -in $groups['代理节点']) 'Local/unlabelled and residential nodes must stay reachable'
+    foreach ($pool in @('自动选择','家宽节点','香港节点','台湾节点','日本节点','狮城节点','美国节点','韩国节点','其他节点')) {
         Assert ('url = https://www.gstatic.com/generate_204' -in $groups[$pool]) "Probe group must use Google HTTPS: $pool"
     }
     $filterMap = @{}
@@ -103,6 +104,7 @@ function Check-Config([string]$Source) {
     Assert (![regex]::IsMatch('Ukraine 01', $filterMap['KR_Filter'])) 'KR filter false-matched Ukraine'
     Assert (![regex]::IsMatch('JPanime 01', $filterMap['JP_Filter'])) 'JP filter false-matched JPanime'
     Assert ([regex]::IsMatch('HK01', $filterMap['HK_Filter']) -and [regex]::IsMatch('TW01', $filterMap['TW_Filter']) -and [regex]::IsMatch('JP01', $filterMap['JP_Filter']) -and [regex]::IsMatch('KR01', $filterMap['KR_Filter']) -and [regex]::IsMatch('SG01', $filterMap['SG_Filter'])) 'Region filters must match short code+digits'
+    Assert ([regex]::IsMatch('Home-US', $filterMap['HOME_Filter']) -and [regex]::IsMatch('Home-JP', $filterMap['HOME_Filter']) -and [regex]::IsMatch('Home-KR', $filterMap['HOME_Filter']) -and ![regex]::IsMatch('Home-HK', $filterMap['HOME_Filter']) -and ![regex]::IsMatch('剩余流量 10GB Home', $filterMap['HOME_Filter'])) 'HOME_Filter boundary check failed'
     $rules = @($s['Rule'])
     Assert ($rules[-1] -eq 'FINAL,兜底策略') 'Changed FINAL'
     foreach ($rule in $rules) {
@@ -162,6 +164,7 @@ $mutations = [ordered]@{
     dohDomain = @('doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query, https://223.6.6.6/dns-query, https://120.53.53.53/dns-query', 'doh-server = https://dns.alidns.com/dns-query')
     httpdnsRule = @('/BlockHttpDNS/BlockHttpDNS.list, policy=REJECT, tag=BlockHttpDNS@bm7, enabled=true', '/BlockHttpDNS/BlockHttpDNS.list, policy=REJECT, tag=BlockHttpDNS@bm7, enabled=false')
     dohTunnel = @('IP-CIDR,1.1.1.1/32,代理节点,no-resolve', 'IP-CIDR,1.1.1.1/32,DIRECT,no-resolve')
+    geminiHome = @('Gemini = select,家宽节点,美国节点,', 'Gemini = select,美国节点,')
     ytDefault = @('油管视频 = select,美国节点,', '油管视频 = select,谷歌服务,美国节点,')
     usFilter = @($usPattern, '(?i)(US|美)')
     twFilter = @('(?:^|[^A-Za-z])(?:TW|TWN)(?=$|[^A-Za-z])', 'TW')

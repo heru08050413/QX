@@ -1,12 +1,12 @@
 name: Stash Pro V26.00
-desc: Stash 3.4+ 单文件全栈覆写（零泄露安全 Fake-IP DNS + 19 个 MRS 二进制纯索引规则集 + 6 地区共享 lazy 300s 测速池 + 100% QUIC 防逃逸 + 开屏/信息流内嵌去广告 + YouTube 增强）。叠加在机场配置上启用，保留机场节点。
+desc: Stash 3.4+ 单文件全栈覆写（零泄露安全 Fake-IP DNS + 家宽节点 AI/Gemini 专组 + 20 个 MRS 二进制纯索引规则集 + 6 地区共享 lazy 300s 测速池 + 100% QUIC 防逃逸 + 开屏/信息流内嵌去广告 + YouTube 增强）。叠加在机场配置上启用，保留机场节点。
 # 架构要点（发挥 Stash 原生优势，兼容 App Store 3.4+ 正式版）:
 #   1. 安全第一 DNS —— #!replace 接管 dns（Fake-IP 0ms 响应 + follow-rule: false + 全 IP 规则 no-resolve）：
 #      海外域名密文直交远端代理节点解析（本地 0 海外 DNS 查询泄露），国内直连走加密 IP-DoH，彻底消除机场底包明文 DNS 隐患。
 #   2. mode: rule + tcp-concurrent: true —— 多 IP 并发 TCP 握手择快，提升蜂窝与弱网首包。
-#   3. 全二进制 format: mrs 规则集（19 个，含 HTTPDNS）—— 0 个 classical 大文本清单，毫秒级加载、低内存。
-#   4. 20 策略组（完整 6 地区池 + 稳定切换 + 手动节点）—— 7 个 url-test 统一 Google HTTPS 探针、
-#      300s、tolerance 100、lazy: true（Stash 同节点跨组共享测速结果，兼顾切网自愈灵敏度与低耗电）。
+#   3. 全二进制 format: mrs 规则集（20 个，含 Gemini 与 HTTPDNS）—— 0 个 classical 大文本清单，毫秒级加载、低内存。
+#   4. 22 策略组（新增「家宽节点」自动池与独立「Gemini」组 + 完整 6 地区池 + 稳定切换 + 手动节点）—— 8 个 url-test 统一 Google HTTPS 探针、
+#      300s、tolerance 100、lazy: true；Gemini 与 AI 默认首选「家宽节点」（自动收录 Home-US/Home-JP/Home-KR/家宽并排除香港）。
 #   5. 全量开屏与信息流去广告防衰减 —— HTTPDNS 域名集 + 22 段硬编码 IP 封堵 + 39 个 MITM 域 100% UDP 443(QUIC) 阻断
 #      + Stash 原生零 JS url-rewrite + 内嵌 payload JS(0 外部脚本下载)；MITM 严格零银行/支付/政务域。
 #   6. YouTube 增强 —— Maasea 锁定 commit 65075cd（原生 binary-mode + 第三方 Worker，需真机观察；
@@ -81,20 +81,25 @@ dns: #!replace
     - 'stun.*.*.*'
 
 proxy-groups: #!replace
-  # ---- 业务策略组（12 组）----
+  # ---- 业务策略组（13 组）----
   - name: 默认代理
     type: select
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
-    proxies: [美国节点, 稳定切换, 日本节点, 新加坡节点, 台湾节点, 香港节点, 其他节点, 手动节点, REJECT]
+    proxies: [美国节点, 家宽节点, 稳定切换, 日本节点, 新加坡节点, 台湾节点, 香港节点, 其他节点, 手动节点, REJECT]
+  - name: Gemini
+    type: select
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png
+    proxies: [家宽节点, 美国节点, 日本节点, 新加坡节点, 台湾节点, 默认代理, 手动节点]
+    # 独立 Gemini 组：默认优先走纯净「家宽节点」，严格不含香港节点与 DIRECT。
+  - name: AI
+    type: select
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png
+    proxies: [家宽节点, 美国节点, 日本节点, 新加坡节点, 台湾节点, 默认代理, 手动节点]
+    # 默认优先走「家宽节点」；严格不含香港节点与 DIRECT；单节点固定走「手动节点」。
   - name: YouTube
     type: select
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
     proxies: [美国节点, 日本节点, 新加坡节点, 台湾节点, 香港节点, 稳定切换, 手动节点, REJECT]
-  - name: AI
-    type: select
-    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png
-    proxies: [美国节点, 日本节点, 新加坡节点, 台湾节点, 默认代理, 手动节点]
-    # 严格不含香港节点与 DIRECT；不直接铺开裸节点，单节点固定走「手动节点」。
   - name: Google
     type: select
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google.png
@@ -134,8 +139,18 @@ proxy-groups: #!replace
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png
     proxies: [默认代理, DIRECT]
 
-  # ---- 节点池（8 组：include-all 同时纳入机场订阅与本地自定义节点）----
+  # ---- 节点池（9 组：include-all 同时纳入机场订阅与本地自定义节点）----
   # 全部 url-test 共用 Google HTTPS 探针、300s、tolerance 100、lazy: true；并排除机场信息条。
+  - name: 家宽节点
+    type: url-test
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/VIP.png
+    include-all: true
+    filter: '(?i)家宽|家寬|住宅|(?:^|[^a-z])(?:home|residential)(?:$|[^a-z])'
+    exclude-filter: '(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB|🇭🇰|香港|深港|沪港|京港|(?:^|[^a-z])(?:hk|hkg|hong[ _-]?kong)(?:$|[^a-z])'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 100
+    lazy: true
   - name: 稳定切换
     type: url-test
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png
@@ -229,6 +244,12 @@ rule-providers: #!replace
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
     path: ./rules/stash-pro-youtube.mrs
+    interval: 86400
+  Gemini:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.mrs
+    path: ./rules/stash-pro-gemini.mrs
     interval: 86400
   AI:
     behavior: domain
@@ -507,14 +528,28 @@ rules: #!replace
   - DOMAIN-KEYWORD,iyes.youku.com,广告过滤
   - RULE-SET,Ads,广告过滤
 
-  # 5. AI（排在 Google / Microsoft / ChinaDomains 之前）
-  - DOMAIN,gemini.google.com,AI
-  - DOMAIN,aistudio.google.com,AI
-  - DOMAIN,ai.google.dev,AI
-  - DOMAIN,generativelanguage.googleapis.com,AI
-  - DOMAIN,alkalimakersuite-pa.clients6.google.com,AI
-  - DOMAIN,makersuite.google.com,AI
-  - DOMAIN,proactivebackend-pa.googleapis.com,AI
+  # 5. Gemini 专属（默认走「家宽节点」）+ AI（排在 Google / Microsoft / ChinaDomains 之前）
+  - DOMAIN,geller-pa.googleapis.com,Gemini
+  - DOMAIN,robinfrontend-pa.googleapis.com,Gemini
+  - DOMAIN,gemini.gstatic.com,Gemini
+  - DOMAIN,alkalicore-pa.clients6.google.com,Gemini
+  - DOMAIN,alkalimakersuite-pa.clients6.google.com,Gemini
+  - DOMAIN,alkalimakersuite.google.com,Gemini
+  - DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com,Gemini
+  - DOMAIN,generativeai-pa.googleapis.com,Gemini
+  - DOMAIN,proactivebackend-pa.googleapis.com,Gemini
+  - DOMAIN,ai.google.dev,Gemini
+  - DOMAIN-SUFFIX,gemini.google.com,Gemini
+  - DOMAIN-SUFFIX,bard.google.com,Gemini
+  - DOMAIN-SUFFIX,aistudio.google.com,Gemini
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini
+  - DOMAIN-SUFFIX,makersuite.google.com,Gemini
+  - DOMAIN-SUFFIX,notebooklm.google,Gemini
+  - DOMAIN-SUFFIX,notebooklm.google.com,Gemini
+  - DOMAIN-SUFFIX,labs.google,Gemini
+  - DOMAIN-SUFFIX,deepmind.com,Gemini
+  - DOMAIN-SUFFIX,deepmind.google,Gemini
+  - RULE-SET,Gemini,Gemini
   - DOMAIN,copilot.microsoft.com,AI
   - DOMAIN,sydney.bing.com,AI
   - DOMAIN,edgeservices.bing.com,AI

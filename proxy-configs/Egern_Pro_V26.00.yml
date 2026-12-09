@@ -604,12 +604,24 @@ dns:
     - domain_suffix:
         match: notion.com
         value: Foreign-DoH
-    # -- Google Gemini / AI Studio --
+    # -- Google Gemini / AI Studio / NotebookLM --
     - domain_suffix:
         match: gemini.google.com
         value: Foreign-DoH
     - domain_suffix:
         match: aistudio.google.com
+        value: Foreign-DoH
+    - domain:
+        match: ai.google.dev
+        value: Foreign-DoH
+    - domain_suffix:
+        match: notebooklm.google
+        value: Foreign-DoH
+    - domain_suffix:
+        match: notebooklm.google.com
+        value: Foreign-DoH
+    - domain_suffix:
+        match: labs.google
         value: Foreign-DoH
     - domain_suffix:
         match: generativelanguage.googleapis.com
@@ -801,6 +813,7 @@ policy_groups:
       name: Proxy
       policies:
         - AutoSelect
+        - 家宽节点
         - 香港
         - 台湾
         - 日本
@@ -899,12 +912,26 @@ policy_groups:
       icon: https://gitlab.com/lodepuly/iconlibrary/-/raw/main/Flag_icon/120px/WW.png
       hidden: false
 
+  # 家宽节点池 (专供 Gemini / AI 纯净住宅出口: Home-US / Home-JP / Home-KR / 家宽 / 住宅, 排除香港与信息条)
+  - auto_test:
+      name: 家宽节点
+      policies:
+        - 订阅
+      flatten: true
+      filter: (?i)^(?!.*(?:🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG)(?=$|[^A-Za-z])|Hong ?Kong|香港|深港|沪港|京港|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB)).*(?:(?:^|[^A-Za-z])(?:Home|Residential)(?=$|[^A-Za-z])|家宽|家寬|住宅)
+      interval: 600
+      tolerance: 100
+      timeout: 5
+      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/VIP.png
+      hidden: false
+
   # ── 业务专用组 ──
 
-  # AI (用户偏好: 新加坡)
+  # AI (默认优先走纯净「家宽节点」)
   - select:
       name: AI
       policies:
+        - 家宽节点
         - 新加坡
         - 美国
         - 日本
@@ -912,15 +939,15 @@ policy_groups:
       icon: https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/ChatGPT_01.png
       hidden: false
 
-  # Gemini 默认美国；订阅/其他地区保留为手动选项，不代表每个出口均可用。
+  # Gemini 默认优先走纯净「家宽节点」(严格不含香港)；其他地区保留为手动回退选项。
   - select:
       name: Gemini
       policies:
+        - 家宽节点
         - 美国
         - 台湾
         - 日本
         - 新加坡
-        - 香港
         - AutoSelect
         - 订阅
       icon: https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Gemini_01.png
@@ -2201,6 +2228,30 @@ rules:
       policy: Gemini
   - domain:
       match: webchannel-alkalimakersuite-pa.clients6.google.com
+      policy: Gemini
+  - domain:
+      match: alkalimakersuite-pa.clients6.google.com
+      policy: Gemini
+  - domain:
+      match: alkalimakersuite.google.com
+      policy: Gemini
+  - domain:
+      match: generativeai-pa.googleapis.com
+      policy: Gemini
+  - domain:
+      match: proactivebackend-pa.googleapis.com
+      policy: Gemini
+  - domain:
+      match: ai.google.dev
+      policy: Gemini
+  - domain_suffix:
+      match: notebooklm.google
+      policy: Gemini
+  - domain_suffix:
+      match: notebooklm.google.com
+      policy: Gemini
+  - domain_suffix:
+      match: labs.google
       policy: Gemini
 
   # Gemini(单独组)

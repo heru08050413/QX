@@ -117,8 +117,24 @@ test('junk info nodes excluded from automated pools but kept in manual',()=>{
 });
 test('unknown/HK-only AI requires explicit selection',()=>{
   const r=run(fixture(['HK-1','unknown'])); validate(r);
+  assert.equal(group(r,'QXH-Gemini').proxies[0],'REJECT');
   assert.equal(group(r,'QXH-AI').proxies[0],'REJECT');
   assert(group(r,'QXH-AI').proxies.includes('QXH-手动'));
+});
+test('residential Home-* nodes form QXH-家宽 url-test pool, prioritize Gemini/AI, exclude HK, and enable X25519MLKEM768',()=>{
+  const f=fixture(['Home-US','Home-JP','Home-KR','Home-HK','US-Airport']);
+  f.proxies[0]['reality-opts']={'public-key':'pk1','short-id':'01'};
+  f.proxies[4]['reality-opts']={'public-key':'pk2','short-id':'02'};
+  const r=run(f); validate(r);
+  assert.deepEqual(group(r,'QXH-家宽').proxies,['Home-US','Home-JP','Home-KR']);
+  assert.equal(group(r,'QXH-家宽').type,'url-test');
+  assert.equal(group(r,'QXH-Gemini').proxies[0],'QXH-家宽');
+  assert.equal(group(r,'QXH-AI').proxies[0],'QXH-家宽');
+  assert.equal(r.proxies[0]['reality-opts']['support-x25519mlkem768'],true);
+  assert.equal(r.proxies[0]['client-fingerprint'],'chrome');
+  assert.equal(r.proxies[4]['reality-opts']['support-x25519mlkem768'],undefined);
+  for(const gHost of ['gemini.google.com','aistudio.google.com','notebooklm.google','geller-pa.googleapis.com','robinfrontend-pa.googleapis.com'])
+    assert.equal(route(r,gHost,'TCP',443,['QXH-Google','QXH-CN']),'QXH-Gemini',gHost);
 });
 test('Google login isolated from AI and YouTube pools',()=>{
   assert(!group(output,'QXH-Google').proxies.includes('QXH-AI'));
@@ -195,7 +211,8 @@ test('YouTube TCP routes; UDP 443 rejected; other UDP untouched',()=>{
   assert.equal(route(output,'node.example.invalid','UDP'),'QXH-代理');
 });
 test('Gemini, GPT, Claude precede Google/CN sets',()=>{
-  for(const n of ['Gemini','OpenAI','Claude'])
+  assert.equal(route(output,'service.example.invalid','TCP',443,['QXH-Gemini','QXH-Google','QXH-CN']),'QXH-Gemini');
+  for(const n of ['OpenAI','Claude'])
     assert.equal(route(output,'service.example.invalid','TCP',443,['QXH-'+n,'QXH-Google','QXH-CN']),'QXH-AI');
 });
 test('Hark, Wabi, Cue, Muse, Today, Grok, Claude, Discord, Meta and Notion beat QXH-CN',()=>{
@@ -269,7 +286,7 @@ async function online(corePath) {
         return domain===rule;
       }));
     }
-    for(const [domain,target] of [['gemini.google.com','QXH-AI'],['chatgpt.com','QXH-AI'],
+    for(const [domain,target] of [['gemini.google.com','QXH-Gemini'],['chatgpt.com','QXH-AI'],
       ['claude.ai','QXH-AI'],['youtube.com','QXH-YouTube'],['r1.googlevideo.com','QXH-YouTube'],
       ['youtubei.googleapis.com','QXH-YouTube'],['api.weibo.cn','DIRECT'],['www.zhihu.com','DIRECT'],
       ['short.weixin.qq.com','DIRECT'],['www.baidu.com','DIRECT']]) {

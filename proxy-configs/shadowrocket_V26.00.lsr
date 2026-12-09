@@ -1136,10 +1136,10 @@ update-interval = 86400
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # ---------- 主选择器 ----------
-Proxy = select, 美国节点, AutoSelect, 香港节点, 台湾节点, 日本节点, 新加坡节点, 其他节点, DIRECT
+Proxy = select, 美国节点, 家宽节点, AutoSelect, 香港节点, 台湾节点, 日本节点, 新加坡节点, 其他节点, DIRECT
 
-# ---------- AI 服务 ----------
-AI = select, 美国节点, 新加坡节点, 日本节点, AutoSelect
+# ---------- AI 服务 (默认优先走「家宽节点」纯净住宅出口) ----------
+AI = select, 家宽节点, 美国节点, 新加坡节点, 日本节点, AutoSelect
 # Gemini 使用单一跟随入口，避免两个独立选择器在手动改点后再次分离。
 # Muse/Meta 的 API、账号和已有 Facebook CDN 共用此选择器。
 Meta = select, 美国节点, 香港节点, 台湾节点, 日本节点, 新加坡节点, AutoSelect
@@ -1169,9 +1169,9 @@ Twitter = select, 美国节点, 日本节点, 新加坡节点, AutoSelect
 #   默认美国节点，不默认进入 YouTube 的 30s 两级池；其他地区保留手动选择。
 #   共享 Google 登录可能也被其他 App 使用；换点后旧连接需自行重建。
 # 2026-11-02 谷歌服务 → 谷歌AI: 只装 Gemini / AI Studio 等 Google AI 流量(原 Gemini 组并入).
-#   不含香港(Gemini 不服务香港). 通用 Google(搜索/登录/Play/gstatic/翻译/推送)改走 Proxy,
-#   YouTube App 共用的登录、头像、静态资源因此不再经过本组.
-谷歌AI = select, 美国节点, 日本节点, 新加坡节点, 台湾节点, AutoSelect
+#   不含香港(Gemini 不服务香港); 2026-12-09 起默认首选纯净「家宽节点」(Home-US/Home-JP/Home-KR).
+#   通用 Google(搜索/登录/Play/gstatic/翻译/推送)改走 Proxy, YouTube 共用登录不经过本组.
+谷歌AI = select, 家宽节点, 美国节点, 日本节点, 新加坡节点, 台湾节点, AutoSelect
 微软服务 = select, DIRECT, 美国节点, 香港节点, AutoSelect
 哔哩哔哩 = select, DIRECT, 香港节点, 台湾节点
 
@@ -1236,6 +1236,8 @@ AutoSelect = url-test, 香港节点, 台湾节点, 日本节点, 新加坡节点
 # 地区节点池 (url-test, 每个 regex 锁定单一地区, 不跨地区漂移)
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+# 家宽节点池 (专供 谷歌AI / AI 纯净住宅出口: 自动收录 Home-US / Home-JP / Home-KR / 家宽 / 住宅, 排除香港与信息条)
+家宽节点 = url-test, url=https://www.gstatic.com/generate_204, interval=600, tolerance=100, timeout=5, policy-regex-filter=(?i)^(?!.*(?:🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG)(?=$|[^A-Za-z])|Hong ?Kong|香港|深港|沪港|京港|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB)).*(?:(?:^|[^A-Za-z])(?:Home|Residential)(?=$|[^A-Za-z])|家宽|家寬|住宅)
 香港节点 = url-test, url=https://www.gstatic.com/generate_204, interval=600, tolerance=100, timeout=5, policy-regex-filter=(?i)🇭🇰|(?:^|[^A-Za-z])(?:HK|HKG)(?=$|[^A-Za-z])|Hong ?Kong|香港|深港|沪港|京港
 台湾节点 = url-test, url=https://www.gstatic.com/generate_204, interval=600, tolerance=100, timeout=5, policy-regex-filter=(?i)🇹🇼|(?:^|[^A-Za-z])(?:TW|TWN)(?=$|[^A-Za-z])|Taiwan|Taipei|台湾|台灣|台北|台中|新北|彰化
 日本节点 = url-test, url=https://www.gstatic.com/generate_204, interval=600, tolerance=100, timeout=5, policy-regex-filter=(?i)🇯🇵|(?:^|[^A-Za-z])JP(?=$|[^A-Za-z])|Japan|Tokyo|Osaka|日本|东京|大阪|京日|苏日|沪日|上日|川日|深日|广日
@@ -1685,6 +1687,7 @@ DOMAIN-SUFFIX,statsigapi.net,AI
 DOMAIN-SUFFIX,gemini.google.com,谷歌AI
 DOMAIN-SUFFIX,bard.google.com,谷歌AI
 DOMAIN-SUFFIX,aistudio.google.com,谷歌AI
+DOMAIN,ai.google.dev,谷歌AI
 DOMAIN-SUFFIX,generativelanguage.googleapis.com,谷歌AI
 DOMAIN-SUFFIX,makersuite.google.com,谷歌AI
 

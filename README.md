@@ -27,7 +27,7 @@
 
 | 文件 | 适用场景 |导入链接(复制整行)|
 |---|---|---|
-| **Stash Pro V26.00(推荐 · Stash 3.4+)** | 原生单文件全栈：零泄露 Fake-IP DNS + 19 个 MRS 二进制规则集 + 6 地区共享 `lazy` 300s 测速 + HTTPDNS/100% QUIC 阻断 + 11+ App 内嵌去开屏 + YouTube 增强 | `https://raw.githubusercontent.com/heru08050413/QX/main/proxy-configs/Stash_Pro_V26.00.stoverride` |
+| **Stash Pro V26.00(推荐 · Stash 3.4+)** | 原生单文件全栈：零泄露 Fake-IP DNS + **家宽节点 (`Gemini`/`AI` 首选)** + 20 个 MRS 二进制规则集 + 6 地区共享 `lazy` 300s 测速 + HTTPDNS/100% QUIC 阻断 + 11+ App 内嵌去开屏 + YouTube 增强 | `https://raw.githubusercontent.com/heru08050413/QX/main/proxy-configs/Stash_Pro_V26.00.stoverride` |
 | **Stash SR 移植版 V26.00(备选)** | 与 `shadowrocket_V26.00.lsr` 同源转换，保留小火箭全部 21 个 bm7 规则集与 18 个外部去广告脚本 | `https://raw.githubusercontent.com/heru08050413/QX/main/proxy-configs/Stash_SR_V26.00.stoverride` |
 
 - 用法：在 Stash 中选中能显示节点的机场配置作为当前配置（先停隧道再导入），然后在 **Override（覆写）** 添加上面**二选一**的链接并开启 MITM 信任证书即可；`Stash Pro` 详细说明见 [`proxy-configs/Stash_Pro_README.md`](proxy-configs/Stash_Pro_README.md)。

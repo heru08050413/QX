@@ -28,7 +28,9 @@ Hako 把内容分成三个库：**配置**（Profiles）、**节点**（Nodes）
 
 以后机场节点变动，更新订阅即可；本仓库的规则更新会跟随规则方案的链接，不会覆盖你的订阅和自建节点。
 
-按你现有的自建节点名，分组结果是：`US-DMIT-LA-HY2`、`US-DMIT-LA-TCP`、`US-SV-Hysteria2`、`US-SV-VLESS-TLS`、`US-InstaBox-XHTTP`、`US-InstaBox-Stream`、`US-InstaBox-Packet` → 美国节点；`Home-JP` → 日本节点；`Home-KR` → 其他节点。
+按你现有的自建节点名，分组结果是：`Home-US`、`Home-JP`、`Home-KR` → 自动进入新增的 **「家宽节点」** 自动测速池（**`Gemini` 与 `AI` 组默认首选**，当 `Home-US` 超时时自动无感切到 `Home-JP` / `Home-KR`）；同时按地区归入：`Home-US`、`US-DMIT-LA-HY2`、`US-DMIT-LA-TCP`、`US-SV-Hysteria2`、`US-SV-VLESS-TLS`、`US-InstaBox-XHTTP`、`US-InstaBox-Stream`、`US-InstaBox-Packet` → 美国节点；`Home-JP` → 日本节点；`Home-KR` → 其他节点。
+
+> **家宽 Xray v26.9.8+ 必看提示**：新版 Xray Reality 服务端强制要求 `reality-opts` 开启 `support-x25519mlkem768: true`，而 Hako 的 Custom Nodes 图形表单无此开关。建议将 3 个家宽节点写成独立本地 YAML 节点源导入（示例见 `Clash_iso_V26.00.yaml` 的 `proxies:` 注释模板），或在合成配置的 Override Script 中为 `Home-*` 节点自动注入该字段。
 
 ### 备用：直接导入为完整配置
 
@@ -40,6 +42,7 @@ Hako 把内容分成三个库：**配置**（Profiles）、**节点**（Nodes）
 
 | 节点名里有 | 进入 |
 |---|---|
+| `Home-` / 家宽 / 住宅 / `Residential`（自动排除香港） | **家宽节点**（`Gemini` 与 `AI` 组默认首选） |
 | 美国 / US / USA / 🇺🇸 / 洛杉矶 / Los Angeles … | 美国节点 |
 | 香港 / HK / Hong Kong / 🇭🇰 | 香港节点 |
 | 台湾 / TW / Taiwan / 🇹🇼 | 台湾节点 |
@@ -56,9 +59,10 @@ Hako 把内容分成三个库：**配置**（Profiles）、**节点**（Nodes）
 
 | 组 | 默认 | 说明 |
 |---|---|---|
-| 节点选择 | 美国节点 | 总出口，可切自动选择/各地区/全部节点 |
+| 节点选择 | 美国节点 | 总出口，可切家宽节点/自动选择/各地区/全部节点 |
+| **Gemini** | **家宽节点** | Gemini Web / iOS App (`geller-pa` / `robinfrontend-pa`) / AI Studio / NotebookLM / DeepMind 独立专组；不含香港 |
+| **AI** | **家宽节点** | ChatGPT / Claude / Grok / Perplexity / Cursor 等；不含香港 |
 | YouTube | 美国节点 | 未装 YouTube 模块时，美国出口有官方免费画中画（非音乐视频）；装了模块后任意地区均可 |
-| AI | 美国节点 | ChatGPT / Gemini / Claude 等；不含香港（OpenAI 不服务香港） |
 | 谷歌服务 / Telegram / 社交媒体 / 流媒体 | 各自默认 | 可单独切地区 |
 | 苹果服务 / 微软服务 | DIRECT | 国内有节点，直连更快 |
 | 广告拦截 | REJECT | 某个 App 打不开时临时切 PASS 排查 |

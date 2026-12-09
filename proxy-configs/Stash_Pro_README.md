@@ -18,8 +18,8 @@ https://raw.githubusercontent.com/heru08050413/QX/main/proxy-configs/Stash_Pro_V
 ## 核心设计（发挥 Stash 原生能力）
 
 - **单文件全包、零泄露安全 DNS 接管**：使用 `mode: rule`、`tcp-concurrent: true` 与 `#!replace` 接管 `dns` / `proxy-groups` / `rule-providers` / `rules`，保留机场原有节点（切换机场无需改写任何配置文件）。`dns` 采用兼容 Stash 3.4+ 的 `fake-ip` + `follow-rule: false` + 全量 IP 规则 `no-resolve` 架构：代理域名密文直发远端节点解析（**本地 0 海外 DNS 查询泄露**），国内直连走加密 IP-DoH（`https://223.5.5.5/dns-query`、`https://1.12.12.12/dns-query`），彻底免疫机场订阅底包自带明文 DNS 的安全隐患。
-- **19 个 MRS 二进制纯索引规则集**：全面采用 Stash 3.1.0+ 支持的 `format: mrs`（0 个 `classical` 大文本集），覆盖 `217heidai/adblockmihomo.mrs`、`category-httpdns-cn.mrs` 及 `MetaCubeX/meta-rules-dat` 各业务/国内/私有规则集；加载快、内存占用低，全部 IP 规则与 `GEOIP,CN` 均加 `no-resolve`。
-- **20 组策略与 6 地区共享 `lazy` 300s 测速**：补全美/日/新/台/港/其他 + `稳定切换` + `手动节点`；全部 7 个 `url-test` 组统一使用 Google `gstatic/generate_204`、`interval: 300`、`tolerance: 100`、`lazy: true`（利用 Stash 同节点跨组共享测速结果兼顾快速切网恢复与低耗电），并采用无前瞻 C7 词边界与机场信息条排除规则；`AI` 组严格不含 `香港节点` 与 `DIRECT`。
+- **20 个 MRS 二进制纯索引规则集**：全面采用 Stash 3.1.0+ 支持的 `format: mrs`（0 个 `classical` 大文本集），覆盖 `217heidai/adblockmihomo.mrs`、`google-gemini.mrs`、`category-httpdns-cn.mrs` 及 `MetaCubeX/meta-rules-dat` 各业务/国内/私有规则集；加载快、内存占用低，全部 IP 规则与 `GEOIP,CN` 均加 `no-resolve`。
+- **22 组策略、专属「家宽节点」池与独立 `Gemini` 组**：新增 **`家宽节点`** 自动测速池（自动收录 `Home-US` / `Home-JP` / `Home-KR` / `家宽` / `住宅` 并排除香港）与独立 **`Gemini`** 组（覆盖 Gemini Web / iOS 原生 gRPC `geller-pa` & `robinfrontend-pa` / AI Studio / NotebookLM / DeepMind），`Gemini` 与 `AI` 均**默认优先走 `家宽节点`**；全部 8 个 `url-test` 组统一使用 Google `gstatic/generate_204`、`interval: 300`、`tolerance: 100`、`lazy: true`。
 - **防漏网、HTTPDNS 阻断、省电与连通保护**：保留「国内白名单 + `MATCH,兜底流量`」防漏；前置保护微信（含 `dns.weixin.qq.com`/`teg.tencent-cloud.net`）、微博启动域（`sdkapp/wbapp.uve.weibo.com`）、支付宝、个推、Apple 推送、三大运营商本机号一键登录及 Tailscale；在微信保护之后封堵 `HTTPDNS` 域名集、`dig.bdurl.net` 与全部 22 段硬编码 HTTPDNS IPv4/IPv6 段（根治去广告用久失效）；内置 12 条高频遥测 `REJECT-DROP` 静默丢包防 SDK 死循环耗电；Hark、Wabi、Cue、Muse、Today、Grok、Claude、Cursor、Manus、Discord、Notion、Meta、Podcasts 显式规则均已对齐。
 - **三段式全量去开屏 + 信息流 + 100% MITM QUIC 阻断**：
   1. **0-MITM 网络层**：`217heidai` MRS + `HTTPDNS` MRS/IP + `REJECT-DROP` + 小红书/知乎/闲鱼明确广告域。
