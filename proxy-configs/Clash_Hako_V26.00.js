@@ -127,9 +127,10 @@ function main(config) {
       format:"mrs", url:"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/" + category + "/" + file + ".mrs",
       path:"./ruleset/qxh-" + name + ".mrs", interval:86400, proxy:G};
   }
+  // Mobile-budget dual MRS ad feeds (~16 KiB total vs 2.25 MiB 217heidai): saves ~14 MiB RAM inside iOS 50 MiB NE so Hako's ModuleMemoryLadder (<8 MiB floor) never halts HTTPS Decryption / ad-block scripts.
   provider("Ads", "geosite", "category-ads-all");
-  // One deduplicated ad feed, not several overlapping text lists in the iOS tunnel.
-  providers["QXH-Ads"].url = "https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblockmihomo.mrs";
+  providers["QXH-Ads"].url = "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.mrs";
+  provider("AdsAll", "geosite", "category-ads-all");
   provider("HTTPDNS", "geosite", "category-httpdns-cn");
   provider("CN", "geosite", "cn");
   provider("CNIP", "geoip", "cn");
@@ -211,6 +212,7 @@ function main(config) {
     "t-ads.xiaohongshu.com", "zxid-m.mobileservice.cn"].forEach(function (d) { rules.push("DOMAIN," + d + "," + ADS); });
   rules.push("DOMAIN-KEYWORD,iyes.youku.com," + ADS);
   rules.push("RULE-SET,QXH-Ads," + ADS);
+  rules.push("RULE-SET,QXH-AdsAll," + ADS);
   // Inner application QUIC only. Does NOT block Hysteria2/TUIC's outer UDP tunnel.
   ["googlevideo.com", "youtube.com", "youtubei.googleapis.com", "ytimg.com", "ggpht.com"].forEach(function (d) {
     rules.push("AND,((DOMAIN-SUFFIX," + d + "),(NETWORK,UDP),(DST-PORT,443)),REJECT");
@@ -264,6 +266,7 @@ function main(config) {
         TLS: {ports: [443, 8443]},
         QUIC: {ports: [443, 8443]}
       },
+      "skip-dst-address": ["198.18.0.1/16"],
       "skip-domain": ["+.push.apple.com", "+.ts.net", "Mijia Cloud"]
     };
   }

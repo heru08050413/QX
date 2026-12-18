@@ -14,7 +14,7 @@ V26.00 / revision 4 · 2026-11-27。目标客户端：用户提供的 iOS **1.0.
 2. 打开 **Scripts / 脚本**，添加脚本，来源选 **URL**，粘贴上面的地址，导入并保存。可以先用 **Test Run** 检查接口。
 3. 在该机场配置的 **Override / 覆写**中，模式选择 **Script**，在 **Override Script** 选择刚保存的脚本，然后保存并重新激活配置。不要把 `.js` 链接填到机场订阅入口。
 4. 只启用这一套分流生成器；不要同时叠加 Runestone V1/V2/V3、旧全局分流脚本或自定义策略组。官方源码的 Profile Script 在全局覆写之前执行，全局覆写仍可能改变输出。若界面提供合并后脚本，可在该位置使用本脚本，但同样只绑定一次；不要同时绑定两个位置。
-5. 首次加载等待 11 个规则集合完成下载，检查规则数、策略组及节点。下载失败时先用原配置联网后重试，不要把失败当成广告拦截已经生效。
+5. 首次加载等待 12 个规则集合完成下载，检查规则数、策略组及节点。下载失败时先用原配置联网后重试，不要把失败当成广告拦截已经生效。
 
 菜单名称以手机界面为准，上述名称来自官方源码。App 的 Test Run 使用内置示例配置，不是你真实机场的连通测试。
 
@@ -52,7 +52,7 @@ V26.00 / revision 4 · 2026-11-27。目标客户端：用户提供的 iOS **1.0.
 
 ## 去广告：覆盖与边界
 
-使用 [217heidai 的合并去重 MRS 广告规则](https://github.com/217heidai/adblockfilters)，其余服务与国内分流来自 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)。只使用 Raw 地址，不依赖第三方 CDN/转换站；采用 MRS，避免叠加几份巨型文本名单；高频遥测域名（如 `umc.danuoyi.alicdn.com`、`Aisou.ialicdn.com`、`xz/xy.fbcdn.net`）采用 `REJECT-DROP` 静默丢包防死循环重连。
+使用专为 iOS 50 MiB 隧道内存上限优化的 [秋风移动端广告规则 AWAvenue](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) + [MetaCubeX category-ads-all](https://github.com/MetaCubeX/meta-rules-dat) 双 MRS 引擎（合计仅 ~16 KiB，相比 2.3 MB 巨型名单节省 ~14 MiB 常驻内存，避免触碰 Hako `ModuleMemoryLadder` 导致外挂去广告模块停摆），其余服务与国内分流同样来自 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)。只使用 Raw 地址，不依赖第三方 CDN/转换站；高频遥测域名（如 `umc.danuoyi.alicdn.com`、`Aisou.ialicdn.com`、`xz/xy.fbcdn.net`）采用 `REJECT-DROP` 静默丢包防死循环重连。
 
 这是**独立广告域名拦截**，不是 HTTP 响应体改写。不会自动安装证书、开启 MITM、添加第三方视频 Worker，也不把 `googlevideo.com` 整站拒绝。**不能保证 YouTube 内嵌广告、信息流原生广告全部消失，不提供 PiP 或上传按钮隐藏。**也不声称 Hako 所有其他功能均不支持这些能力；本交付只覆盖已核对的配置生成与路由接口。
 

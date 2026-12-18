@@ -117,6 +117,7 @@ class ClashIsoAuditTests(unittest.TestCase):
         self.assertTrue(sniffer["force-dns-mapping"])
         self.assertTrue(sniffer["parse-pure-ip"])
         self.assertFalse(sniffer["override-destination"])
+        self.assertIn("198.18.0.1/16", sniffer["skip-dst-address"])
         self.assertIn("+.push.apple.com", sniffer["skip-domain"])
         self.assertIn("+.ts.net", sniffer["skip-domain"])
 
@@ -188,8 +189,14 @@ class ClashIsoAuditTests(unittest.TestCase):
             self.assertEqual(p["interval"], 86400, name)
             self.assertEqual(p["proxy"], "节点选择", name)
             self.assertTrue(p["url"].startswith("https://raw.githubusercontent.com/"), name)
+            self.assertNotIn("217heidai", p["url"], "2.3MB 217heidai MRS starves Hako ModuleMemoryLadder (<8 MiB floor) inside iOS 50 MiB NE")
             self.assertNotIn(p["path"], seen_paths, name)
             seen_paths.add(p["path"])
+
+        self.assertIn("广告", providers)
+        self.assertIn("广告联盟", providers)
+        self.assertIn("RULE-SET,广告,广告拦截", CONFIG["rules"])
+        self.assertIn("RULE-SET,广告联盟,广告拦截", CONFIG["rules"])
 
         for rule in CONFIG["rules"]:
             parts = rule.split(",")

@@ -57,13 +57,15 @@ function validate(config) {
   assert.equal(config['tcp-concurrent'],true); assert.equal(config['keep-alive-idle'],120);
   assert.equal(config.sniffer.enable,true); assert.equal(config.sniffer['parse-pure-ip'],true);
   assert.equal(config.sniffer['override-destination'],false);
-  assert.equal(Object.keys(config['rule-providers']).length,11);
+  assert.deepEqual(config.sniffer['skip-dst-address'],['198.18.0.1/16']);
+  assert.equal(Object.keys(config['rule-providers']).length,12);
   const paths = new Set();
   for(const p of Object.values(config['rule-providers'])) {
     assert.equal(p.format,'mrs'); assert.equal(p.proxy,'QXH-代理');
     assert(!paths.has(p.path)); paths.add(p.path);
+    assert(!p.url.includes('217heidai'),'217heidai MRS exceeds iOS Hako memory headroom');
     assert(p.url.startsWith('https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/') ||
-      p.url==='https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblockmihomo.mrs');
+      p.url==='https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.mrs');
   }
 }
 function test(name, fn) { fn(); passed++; console.log('PASS '+name); }
@@ -223,6 +225,7 @@ test('Hark, Wabi, Cue, Muse, Today, Grok, Claude, Discord, Meta and Notion beat 
 });
 test('ad bypass resumes routing, not blanket direct',()=>{
   assert.equal(route(output,'ads.example.invalid','TCP',443,['QXH-Ads']),'REJECT');
+  assert.equal(route(output,'ads2.example.invalid','TCP',443,['QXH-AdsAll']),'REJECT');
   assert.equal(route(output,'ads.example.invalid','TCP',443,['QXH-Ads'],'PASS'),'QXH-代理');
   assert.equal(route(output,'ads.example.invalid','TCP',443,['QXH-Ads','QXH-CN'],'PASS'),'DIRECT');
 });
@@ -253,7 +256,7 @@ async function online(corePath) {
     const r=await fetch(p.url,{signal:AbortSignal.timeout(30000)});
     assert.equal(r.status,200,name);
     const compressed=Buffer.from(await r.arrayBuffer());
-    assert(compressed.length>0 && compressed.length<16*1024*1024);
+    assert(compressed.length>0 && compressed.length<1024*1024,'MRS too large for iOS 50 MiB NE budget: '+name);
     const data=zlib.zstdDecompressSync(compressed,{maxOutputLength:16*1024*1024});
     assert.equal(data.subarray(0,4).toString('hex'),'4d525301','MRS v1 header');
     assert.equal(data[4],p.behavior==='domain'?0:1,'MRS behavior');

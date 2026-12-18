@@ -24,7 +24,7 @@ Hako 把内容分成三个库：**配置**（Profiles）、**节点**（Nodes）
    - 第一步「节点」：勾选**机场订阅**和 **Custom Nodes**（你的 10 个自建节点）；
    - 第二步「规则」：选 **Clash_iso**（刚添加的规则方案）；
    - 完成后切换到这份新配置，连接。
-4. 等 24 个规则集下载完（首次几十秒），到「代理」页检查各地区组里有没有节点。
+4. 等 25 个规则集下载完（首次十几秒），到「代理」页检查各地区组里有没有节点。
 
 以后机场节点变动，更新订阅即可；本仓库的规则更新会跟随规则方案的链接，不会覆盖你的订阅和自建节点。
 
@@ -88,7 +88,7 @@ Hako 把内容分成三个库：**配置**（Profiles）、**节点**（Nodes）
 
 新版 Hako 在 **Modules（模块）** 页加入了 HTTPS Decryption 和模块，支持 Surge 格式的模块链接（`.sgmodule` / `.module`）。分两层：
 
-**第一层：本配置自带**，域名级去广告（[217heidai/adblockfilters](https://github.com/217heidai/adblockfilters)），不需要证书；前置放行微信（含 TEG/`qq.com.cn`/`wx.qq.com`）、微博主域/图床与 SDK 启动域、知乎、支付宝/个推探测、Apple 推送与三大运营商本机号一键登录，避免误拦转圈。
+**第一层：本配置自带**，移动端双引擎轻量域名级去广告（[秋风广告规则 AWAvenue](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) + [MetaCubeX category-ads-all](https://github.com/MetaCubeX/meta-rules-dat)），合计仅 ~16 KiB，不需要证书；相比动辄 2.3 MB（24 万条）的 PC/软路由巨型名单，实测为 iOS 50 MiB 网络扩展省出 ~14 MiB 常驻内存，避免触碰 Hako `ModuleMemoryLadder`（剩余 `< 8 MiB` 即自动停掉所有去广告脚本与 HTTPS 解密）的内存熔断线。同时前置放行微信（含 TEG/`qq.com.cn`/`wx.qq.com`）、微博主域/图床与 SDK 启动域、知乎、支付宝/个推探测、Apple 推送与三大运营商本机号一键登录，避免误拦转圈。
 
 **第二层：Modules 页手动添加**。配置文件管不到模块，需要你在 App 里加：
 
@@ -99,7 +99,7 @@ Hako 把内容分成三个库：**配置**（Profiles）、**节点**（Nodes）
 |---|---|---|
 | **MITM 安全排除**（必加·第一步） | 不解密 Tailscale（`*.ts.net`）/Apple/12306/银行/支付/券商/保险/加密资产/航司/运营商/网盘/政务/登录与安全域（187 项） | `https://raw.githubusercontent.com/heru08050413/QX/main/Clash_iso/MITM_Safe.sgmodule` |
 | Youtube (Music) Enhance | YouTube 去视频广告 + 画中画 + 后台播放 | `https://raw.githubusercontent.com/Maasea/sgmodule/65075cdb388fc5e3094afd7e7314c67b243f3525/YouTube.Enhance.sgmodule` |
-| 广告拦截&净化合集 | 约 730 款国内 App 开屏/弹窗广告（如不想开大合集可不装） | `https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Surge/module/blockAds.module` |
+| 广告拦截&净化合集 | 约 730 款国内 App 开屏/弹窗广告（如不想开大合集可不装） | `https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Surge/module/blockAds.module` |
 | Spotify（可选） | 去广告、部分解锁（灰色功能） | `https://raw.githubusercontent.com/app2smile/rules/df6366a7024e0b3f0aa3510c5b791eea6f3cba89/module/spotify.module` |
 
 **为什么必须先加「MITM 安全排除」**：核对「广告拦截&净化合集」的源文件，它会把大量银行、支付、券商、安全与政务域名加进解密列表（工行、农行、建行、中行、邮储、招行、交行、浦发、平安、广发、财付通、拉卡拉、合利宝、雪球、微信安全中心、医保局等），且开启 HTTPS 解密时也可能误伤 Tailscale 内网设备（`*.ts.net`）。如果忘记安装 `MITM_Safe.sgmodule` 就直接开大合集，这些敏感主机将被默认解密；排除模块用 `-域名` 写法将其挡在解密之外（共 187 项），代价是银行等 App 的开屏广告不再被去掉。
@@ -107,7 +107,8 @@ Hako 把内容分成三个库：**配置**（Profiles）、**节点**（Nodes）
 
 **配置和模块的配合**：
 - 本配置拒绝 YouTube 及缩略图的 UDP 443（QUIC），App 只能走 TCP，模块才能解密并改写，这是 YouTube 模块生效的前提；并已补充 Maasea 模块所需 `init-stream.maasea.workers.dev` 走 `YouTube` 组。
-- `217heidai/adblockmihomo.mrs` 偏激进，若遇正常 App 误杀，可在策略组中临时将「广告拦截」切到 `PASS`（继续走后续分流，而非全盘直连）排查。
+- 若遇正常 App 误杀，可在策略组中临时将「广告拦截」切到 `PASS`（继续走后续分流，而非全盘直连）排查。
+- 请将 Hako 客户端保持在 **1.0.20 (build 243)+ 最新版**（旧版存在 YouTube 大体积脚本被跳过、以及脚本偶发超时后被永久关停的已知问题）。
 - 装了 YouTube 模块后画中画不再依赖美国节点；YouTube 组默认仍是美国节点，切别的地区也可以。
 - 首次生效：杀掉 YouTube 重开；YouTube 设置里打开「画中画」。
 - 解密会增加耗电：YouTube 模块要解密视频流（`*.googlevideo.com`），播放时发热会比不解密时高一些；大合集模块解密的主机越多，后台耗电越大。
@@ -121,6 +122,6 @@ Hako 把内容分成三个库：**配置**（Profiles）、**节点**（Nodes）
 
 ## 七、已验证 / 待真机验收
 
-已做（本机离线与 HTTP 状态验证）：通过 [test-clash-configs.py](../proxy-configs/scripts/test-clash-configs.py) 自动化测试、[check-mitm-exclusions.py](../proxy-configs/scripts/check-mitm-exclusions.py)（含 `--online` 审计 970 个上游主机 0 遗漏）与 [test-clash-hako.cjs](../proxy-configs/scripts/test-clash-hako.cjs) 34 项离线 + 在线 MRS 校验：严格 YAML 解析（禁止重复键）；19 个分组、24 个 MRS 规则集与全量规则之间引用完整且无循环（全部 `IP-CIDR`/`IP-CIDR6` 与 IP 规则集均有 `no-resolve`）；安全分流 DoH（`respect-rules: true`）+ `sniffer` + HTTPDNS 阻断 + 国内开屏 API QUIC 阻断校验通过；6 地区池分区与机场信息条排除正则边界测试通过；`url-test` 探针统一为 `gstatic/generate_204`（300s / 100ms）且全部 `lazy`；第三方模块链接已全部锁定最新审计 commit SHA 并返回 HTTP 200。
+已做（本机离线与 HTTP 状态验证）：通过 [test-clash-configs.py](../proxy-configs/scripts/test-clash-configs.py) 自动化测试、[check-mitm-exclusions.py](../proxy-configs/scripts/check-mitm-exclusions.py)（含 `--online` 审计 970 个上游主机 0 遗漏）与 [test-clash-hako.cjs](../proxy-configs/scripts/test-clash-hako.cjs) 35 项离线 + 在线 MRS 校验：严格 YAML 解析（禁止重复键）；19 个分组、25 个轻量 MRS 规则集与全量规则之间引用完整且无循环（全部 `IP-CIDR`/`IP-CIDR6` 与 IP 规则集均有 `no-resolve`）；安全分流 DoH（`respect-rules: true`）+ `sniffer` + HTTPDNS 阻断 + 国内开屏 API QUIC 阻断校验通过；6 地区池分区与机场信息条排除正则边界测试通过；`url-test` 探针统一为 `gstatic/generate_204`（300s / 100ms）且全部 `lazy`；第三方模块链接已全部锁定最新审计 commit SHA 并返回 HTTP 200。
 
 **未做**：没有在 iPhone 上导入实测；本环境未运行 mihomo 内核做 `-t` 语法检查，也未对家庭 Tailscale 设备做真机端到端抓包。请导入后确认：无报错、规则集全部加载、分组里有节点；再实测是否支持 `type: tailscale`、YouTube 去广告与画中画、ChatGPT/Gemini/Claude、微信/微博，以及银行 App 与 `*.ts.net` 是否未被解密（见第五节）。

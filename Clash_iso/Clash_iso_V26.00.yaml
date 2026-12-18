@@ -27,7 +27,7 @@ ipv6: false
 allow-lan: false
 unified-delay: true
 tcp-concurrent: true
-find-process-mode: off
+find-process-mode: "off"
 keep-alive-idle: 120
 keep-alive-interval: 15
 geo-auto-update: false
@@ -48,6 +48,8 @@ sniffer:
       ports: [443, 8443]
     QUIC:
       ports: [443, 8443]
+  skip-dst-address:
+    - 198.18.0.1/16
   skip-domain:
     - "+.push.apple.com"
     - "+.ts.net"
@@ -373,12 +375,23 @@ proxy-groups:
 # 规则集:全部 MRS 二进制格式(体积小、加载快、iOS 内存占用低),每天更新一次
 # ---------------------------------------------------------------------
 rule-providers:
+  # 移动端双引擎轻量去广告(合计 ~16 KiB,常驻省 ~14 MiB 内存,避免触碰 iOS 50 MiB 扩展红线导致 Hako 模块引擎被 ModuleMemoryLadder 暂停):
+  #   1) 广告: 秋风广告规则(AWAvenue,专杀国内 App 开屏与移动广告 SDK,零误杀)
+  #   2) 广告联盟: MetaCubeX category-ads-all(覆盖国际与国内主流广告联盟)
   广告:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblockmihomo.mrs
-    path: ./ruleset/ads.mrs
+    url: https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.mrs
+    path: ./ruleset/awavenue-ads.mrs
+    interval: 86400
+    proxy: 节点选择
+  广告联盟:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs
+    path: ./ruleset/ads-all.mrs
     interval: 86400
     proxy: 节点选择
   HTTPDNS:
@@ -745,6 +758,7 @@ rules:
   - IP-CIDR,118.89.204.198/32,广告拦截,no-resolve
   - DOMAIN-KEYWORD,iyes.youku.com,广告拦截
   - RULE-SET,广告,广告拦截
+  - RULE-SET,广告联盟,广告拦截
 
   # YouTube 的 UDP 443(QUIC)拒绝,让 App 立即改用 TCP:
   #   QUIC 经代理常被限速或丢包,强制 TCP 后起播更快、拖动不卡。
