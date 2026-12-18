@@ -126,7 +126,7 @@ function Check([string]$Text) {
     Assert ($rrText.Contains('/b90aab7775f9c20a6ac61985a7c18d846d172745/config/QX.snippet')) 'Sub-Store QX snippet must be pinned'
     Assert ($rrText.Contains('/df6366a7024e0b3f0aa3510c5b791eea6f3cba89/module/spotify.conf')) 'Spotify conf must be pinned'
     $tlText = $s['task_local'] -join "`n"
-    Assert ($tlText.Contains('/f6bcc087e4da7ebef3c596be4a3c0fa406661564/QuantumultX/scripts/server_info.js')) 'server_info.js must be pinned to latest audited commit'
+    Assert ($tlText.Contains('/cecfa51b91338d127bd7d768be30ccaed5864a8d/QuantumultX/scripts/server_info.js')) 'server_info.js must be pinned to latest audited commit'
     $hostsLine = @($s['mitm'] | Where-Object { $_ -like 'hostname = *' })
     Assert ($hostsLine.Count -eq 1) 'Expected single MITM hostname line'
     $mitmExcludes = @($hostsLine[0].Substring(11) -split ',\s*' | Where-Object { $_.StartsWith('-') })

@@ -971,7 +971,7 @@
 # 4. 安装本配置 → 节点信息手动填入 → 验证策略组
 #
 # 4.5 [V26.00 新增, 国内 App 去广告主力] 配置 → 模块 → 添加(已锁定 2026-11-25 审计提交):
-#     https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Surge/module/blockAds.module
+#     https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Surge/module/blockAds.module
 #     (730+ 国内 App/小程序去广告; 原配置内 10 条 ddgksf2013 脚本因上游
 #      重构已全部失效并移除, 由此模块接管且覆盖更广; 本配置 [MITM] 已补齐
 #      银行/支付/券商/12306/航旅等 187 项敏感域 -exclude 防御纵深)
@@ -2646,7 +2646,7 @@ Spotify去广告 = type=http-response,engine=webview,pattern=^https://(?:[\w-]+-
 #   ★ 换源方案 (净升级, 覆盖从 10 App → 730+ App, 已锁定 2026-11-25 审计提交):
 #   SR 支持 Surge 模块. 请在 App 内 [配置 → 模块] 添加 fmz200 blockAds
 #   (活跃维护, 已核验 200 与 187 项敏感域排除零缺口, Loon/Egern 侧同源):
-#     https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Surge/module/blockAds.module
+#     https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Surge/module/blockAds.module
 #   模块会自动注入所需 MITM hostname (%APPEND%), 无需改本配置.
 #
 #   为什么不在配置里逐条重写: ① 上游新路径不存在/自托管域无法核验,
@@ -2734,7 +2734,7 @@ hostname = -*.ts.net, -119.29.29.*, -*.apple.com, -*.apple.com.akadns.net, -*.ic
 #   Spotify.Crack.Dev.js 已锁定 commit 2e3eb28d163d5e5de4d2f2532fe71eba22666634 (2026-11-13)
 #
 # fmz200/wool_scripts (外挂模块说明链接):
-#   blockAds.module 已锁定审计 commit f6bcc087e4da7ebef3c596be4a3c0fa406661564 (2026-11-25)
+#   blockAds.module 已锁定审计 commit cecfa51b91338d127bd7d768be30ccaed5864a8d (2026-11-25)
 #
 # 自托管知乎脚本 (heru08050413/QX):
 #   v2.6.25 起由 blackmatrix7 gist 迁移至本仓库 proxy-configs/scripts/zhihu.js

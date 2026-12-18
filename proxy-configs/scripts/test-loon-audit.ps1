@@ -135,8 +135,8 @@ function Check-Config([string]$Source) {
     }
     Assert ("$httpdns, enabled=false" -in $s['Plugin']) 'HTTPDNS plugin still enabled'
     Assert ("$httpdns, enabled=true" -notin $s['Plugin']) 'Duplicate enabled HTTPDNS plugin'
-    Assert ('https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Loon/plugin/blockAds.plugin, enabled=true' -in $s['Plugin']) 'blockAds.plugin not pinned to latest audited commit'
-    Assert ('https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Loon/plugin/WeChatMiniAds.plugin, enabled=true' -in $s['Plugin']) 'WeChatMiniAds.plugin not pinned to latest audited commit'
+    Assert ('https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Loon/plugin/blockAds.plugin, enabled=true' -in $s['Plugin']) 'blockAds.plugin not pinned to latest audited commit'
+    Assert ('https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Loon/plugin/WeChatMiniAds.plugin, enabled=true' -in $s['Plugin']) 'WeChatMiniAds.plugin not pinned to latest audited commit'
     foreach ($pl in $s['Plugin']) {
         if ($pl -match '(boxjs|script-hub)') { Assert ($pl.Contains('enabled=false')) "BoxJS/Script-Hub must be disabled by default: $pl" }
         if ($pl -notmatch 'enabled=false') {

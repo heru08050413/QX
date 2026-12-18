@@ -3174,7 +3174,7 @@ modules:
   #   静默死模块). 国内 App 开屏去广告由 blockAds (fmz200, 仍 200) 承担.
 
   # fmz200 blockAds(锁定 2026-11-25 审计 commit；730+ 国内 App/小程序广告)
-  - url: https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Surge/module/blockAds.module
+  - url: https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Surge/module/blockAds.module
     enabled: true
 
   # QingRex 小红书去广告(与 blockAds 重叠，默认关闭避免重复解密)

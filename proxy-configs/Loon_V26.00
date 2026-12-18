@@ -809,10 +809,10 @@ https://raw.githubusercontent.com/zmqcherish/proxy-script/1d9f51bc9a0077d81998bb
 https://raw.githubusercontent.com/Maasea/sgmodule/65075cdb388fc5e3094afd7e7314c67b243f3525/YouTube.Enhance.sgmodule, policy=油管视频, enabled=true
 
 # 国内 App 广告拦截 (730+ App, 锁定 2026-11-25 审计 commit)
-https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Loon/plugin/blockAds.plugin, enabled=true
+https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Loon/plugin/blockAds.plugin, enabled=true
 
 # 微信小程序去广告 (锁定 2026-11-25 审计 commit)
-https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Loon/plugin/WeChatMiniAds.plugin, enabled=true
+https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Loon/plugin/WeChatMiniAds.plugin, enabled=true
 
 # Spotify 去广告 (需 MITM hostname spclient.wg.spotify.com)
 https://raw.githubusercontent.com/001ProMax/Surge/2e3eb28d163d5e5de4d2f2532fe71eba22666634/Loon/Spotify.plugin, img-url=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/spotify.png, enabled=true

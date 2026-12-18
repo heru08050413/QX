@@ -41,10 +41,10 @@
 的开屏去广告脚本——原依赖的 `ddgksf2013/Scripts` 的 `Filter/` 目录已被上游整库重构删除,
 10 条脚本全部 404,故连同对应 MITM hostname 一并移除(留着=无效解密纯耗电)。
 
-这块能力改由下面这个外部模块承担（已锁定 2026-11-25 经 187 项敏感域排除审计的提交 SHA）,**你需要在 Shadowrocket 里手动添加**:
+这块能力改由下面这个外部模块承担（已锁定 2026-12-18 经 187 项敏感域排除审计的提交 SHA）,**你需要在 Shadowrocket 里手动添加**:
 
 ```
-https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Surge/module/blockAds.module
+https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Surge/module/blockAds.module
 ```
 
 **添加步骤**:Shadowrocket → 首页 **配置** → 选中当前配置右侧 **编辑** →

@@ -84,7 +84,7 @@ PINNED_MODULES = {
     YT_URL,
     'https://github.com/BiliUniverse/ADBlock/releases/download/v0.7.5/BiliBili.ADBlock.sgmodule',
     'https://github.com/NSRingo/Maps/releases/download/v4.6.1/iRingo.Maps.sgmodule',
-    'https://raw.githubusercontent.com/fmz200/wool_scripts/f6bcc087e4da7ebef3c596be4a3c0fa406661564/Surge/module/blockAds.module',
+    'https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Surge/module/blockAds.module',
 }
 
 
