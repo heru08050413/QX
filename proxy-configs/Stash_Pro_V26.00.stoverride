@@ -1,18 +1,19 @@
 name: Stash Pro V26.00
-desc: Stash 3.4+ 单文件全栈覆写（零泄露安全 Fake-IP DNS + 家宽节点 AI/Gemini 专组 + 20 个 MRS 二进制纯索引规则集 + 6 地区共享 lazy 300s 测速池 + 100% QUIC 防逃逸 + 开屏/信息流内嵌去广告 + YouTube 增强）。叠加在机场配置上启用，保留机场节点。
+desc: Stash 3.4+ 单文件全栈覆写（零泄露安全 Fake-IP DNS + 家宽节点 AI/Gemini 专组 + 21 个轻量 MRS 二进制规则集 + 6 地区共享 lazy 300s 测速池 + 100% QUIC 防逃逸 + 原生 0ms Mock/内嵌去开屏 + YouTube 增强）。叠加在机场配置上启用，保留机场节点。
 # 架构要点（发挥 Stash 原生优势，兼容 App Store 3.4+ 正式版）:
 #   1. 安全第一 DNS —— #!replace 接管 dns（Fake-IP 0ms 响应 + follow-rule: false + 全 IP 规则 no-resolve）：
 #      海外域名密文直交远端代理节点解析（本地 0 海外 DNS 查询泄露），国内直连走加密 IP-DoH，彻底消除机场底包明文 DNS 隐患。
-#   2. mode: rule + tcp-concurrent: true —— 多 IP 并发 TCP 握手择快，提升蜂窝与弱网首包。
-#   3. 全二进制 format: mrs 规则集（20 个，含 Gemini 与 HTTPDNS）—— 0 个 classical 大文本清单，毫秒级加载、低内存。
+#   2. mode: rule + log-level: warning + tcp-concurrent: true —— 抑制后台高频 info 日志 I/O，多 IP 并发 TCP 握手择快。
+#   3. 全二进制 format: mrs 轻量规则集（21 个，双引擎秋风 AWAvenue + MetaCubeX 广告集立省 ~14 MiB 扩展内存）—— 0 个 classical 大文本清单。
 #   4. 22 策略组（新增「家宽节点」自动池与独立「Gemini」组 + 完整 6 地区池 + 稳定切换 + 手动节点）—— 8 个 url-test 统一 Google HTTPS 探针、
-#      300s、tolerance 100、lazy: true；Gemini 与 AI 默认首选「家宽节点」（自动收录 Home-US/Home-JP/Home-KR/家宽并排除香港）。
-#   5. 全量开屏与信息流去广告防衰减 —— HTTPDNS 域名集 + 22 段硬编码 IP 封堵 + 39 个 MITM 域 100% UDP 443(QUIC) 阻断
-#      + Stash 原生零 JS url-rewrite + 内嵌 payload JS(0 外部脚本下载)；MITM 严格零银行/支付/政务域。
+#      300s、tolerance 100、lazy: true；全池自动剔除内置虚拟 Tailscale 出站与机场信息条；Gemini 与 AI 默认首选「家宽节点」。
+#   5. 全量开屏与信息流去广告防衰减 —— HTTPDNS 域名集 + 22 段硬编码 IP 封堵 + 44 个 MITM 域 100% UDP 443(QUIC) 阻断
+#      + 微博冷/热开屏 0ms 原生 http.mock + 69 条静态 url-rewrite + 内嵌 payload JS(0 外部脚本下载)；MITM 严格零银行/支付/政务域。
 #   6. YouTube 增强 —— Maasea 锁定 commit 65075cd（原生 binary-mode + 第三方 Worker，需真机观察；
 #      若播放卡顿可注释下方 YouTube 脚本 3 条 hook 后重载覆写，主分流与开屏去广告不受影响）。
 
 mode: rule
+log-level: warning
 tcp-concurrent: true
 
 dns: #!replace
@@ -26,7 +27,7 @@ dns: #!replace
     - 119.29.29.29
   nameserver:
     - https://223.5.5.5/dns-query
-    - https://1.12.12.12/dns-query
+    - https://223.6.6.6/dns-query
   nameserver-policy:
     '+.lan': system
     '+.local': system
@@ -116,7 +117,7 @@ proxy-groups: #!replace
   - name: Spotify
     type: select
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png
-    proxies: [新加坡节点, 美国节点, 日本节点, 香港节点, 手动节点, REJECT]
+    proxies: [美国节点, 新加坡节点, 日本节点, 香港节点, 稳定切换, 手动节点, REJECT]
   - name: Telegram
     type: select
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png
@@ -146,7 +147,7 @@ proxy-groups: #!replace
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/VIP.png
     include-all: true
     filter: '(?i)家宽|家寬|住宅|(?:^|[^a-z])(?:home|residential)(?:$|[^a-z])'
-    exclude-filter: '(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB|🇭🇰|香港|深港|沪港|京港|(?:^|[^a-z])(?:hk|hkg|hong[ _-]?kong)(?:$|[^a-z])'
+    exclude-filter: '(?i)^tailscale$|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB|🇭🇰|香港|深港|沪港|京港|(?:^|[^a-z])(?:hk|hkg|hong[ _-]?kong)(?:$|[^a-z])'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 100
@@ -155,7 +156,7 @@ proxy-groups: #!replace
     type: url-test
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png
     include-all: true
-    exclude-filter: '(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
+    exclude-filter: '(?i)^tailscale$|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 100
@@ -164,12 +165,12 @@ proxy-groups: #!replace
     type: select
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png
     include-all: true
-    exclude-filter: '(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
+    exclude-filter: '(?i)^tailscale$|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
   - name: 美国节点
     type: url-test
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png
     include-all: true
-    exclude-filter: '(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
+    exclude-filter: '(?i)^tailscale$|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
     filter: '(?i)(?:^|[^a-z])(?:us|usa|united[ _-]?states|america|los[ _-]?angeles|silicon[ _-]?valley)(?:$|[^a-z])|美国|美國|美西|美东|美東|美中|沪美|洛杉矶|洛杉磯|圣何塞|西雅图|芝加哥|纽约|凤凰城|硅谷|🇺🇸'
     url: https://www.gstatic.com/generate_204
     interval: 300
@@ -179,7 +180,7 @@ proxy-groups: #!replace
     type: url-test
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png
     include-all: true
-    exclude-filter: '(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
+    exclude-filter: '(?i)^tailscale$|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
     filter: '(?i)(?:^|[^a-z])(?:jp|jpn|japan|tokyo|osaka)(?:$|[^a-z])|日本|东京|東京|大阪|京日|苏日|沪日|上日|川日|深日|广日|🇯🇵'
     url: https://www.gstatic.com/generate_204
     interval: 300
@@ -189,7 +190,7 @@ proxy-groups: #!replace
     type: url-test
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png
     include-all: true
-    exclude-filter: '(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
+    exclude-filter: '(?i)^tailscale$|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
     filter: '(?i)(?:^|[^a-z])(?:sg|sgp|singapore)(?:$|[^a-z])|新加坡|狮城|獅城|沪新|京新|深新|杭新|广新|🇸🇬'
     url: https://www.gstatic.com/generate_204
     interval: 300
@@ -199,7 +200,7 @@ proxy-groups: #!replace
     type: url-test
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png
     include-all: true
-    exclude-filter: '(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
+    exclude-filter: '(?i)^tailscale$|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
     filter: '(?i)(?:^|[^a-z])(?:tw|twn|taiwan|taipei)(?:$|[^a-z])|台湾|台灣|台北|台中|新北|彰化|🇹🇼'
     url: https://www.gstatic.com/generate_204
     interval: 300
@@ -209,7 +210,7 @@ proxy-groups: #!replace
     type: url-test
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png
     include-all: true
-    exclude-filter: '(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
+    exclude-filter: '(?i)^tailscale$|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB'
     filter: '(?i)(?:^|[^a-z])(?:hk|hkg|hong[ _-]?kong)(?:$|[^a-z])|香港|深港|沪港|京港|🇭🇰'
     url: https://www.gstatic.com/generate_204
     interval: 300
@@ -219,19 +220,25 @@ proxy-groups: #!replace
     type: url-test
     icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
     include-all: true
-    exclude-filter: '(?i)剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB|🇺🇸|🇭🇰|🇹🇼|🇯🇵|🇸🇬|美国|美國|美西|美东|美東|美中|沪美|洛杉矶|洛杉磯|圣何塞|西雅图|芝加哥|纽约|凤凰城|硅谷|香港|深港|沪港|京港|台湾|台灣|台北|台中|新北|彰化|日本|东京|東京|大阪|京日|苏日|沪日|上日|川日|深日|广日|新加坡|狮城|獅城|沪新|京新|深新|杭新|广新|(?:^|[^a-z])(?:us|usa|united[ _-]?states|america|los[ _-]?angeles|silicon[ _-]?valley|hk|hkg|hong[ _-]?kong|tw|twn|taiwan|taipei|jp|jpn|japan|tokyo|osaka|sg|sgp|singapore)(?:$|[^a-z])'
+    exclude-filter: '(?i)^tailscale$|剩余|到期|过期|官网|流量|套餐|网站|售后|客服|更新|Expire|Traffic|Reset|GB|MB|🇺🇸|🇭🇰|🇹🇼|🇯🇵|🇸🇬|美国|美國|美西|美东|美東|美中|沪美|洛杉矶|洛杉磯|圣何塞|西雅图|芝加哥|纽约|凤凰城|硅谷|香港|深港|沪港|京港|台湾|台灣|台北|台中|新北|彰化|日本|东京|東京|大阪|京日|苏日|沪日|上日|川日|深日|广日|新加坡|狮城|獅城|沪新|京新|深新|杭新|广新|(?:^|[^a-z])(?:us|usa|united[ _-]?states|america|los[ _-]?angeles|silicon[ _-]?valley|hk|hkg|hong[ _-]?kong|tw|twn|taiwan|taipei|jp|jpn|japan|tokyo|osaka|sg|sgp|singapore)(?:$|[^a-z])'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 100
     lazy: true
 
 rule-providers: #!replace
-  # 全部采用 MRS 二进制索引格式（Stash 3.1+ 支持），体积小、加载快、低内存。
+  # 全部采用 MRS 二进制索引格式（Stash 3.1+ 支持）；移动端轻量双广告集（AWAvenue + category-ads-all）相比 2.3MB 巨型清单立省 ~14 MiB 扩展内存。
   Ads:
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblockmihomo.mrs
-    path: ./rules/stash-pro-ads.mrs
+    url: https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.mrs
+    path: ./rules/stash-pro-awavenue-ads.mrs
+    interval: 86400
+  AdsAll:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs
+    path: ./rules/stash-pro-ads-all.mrs
     interval: 86400
   HTTPDNS:
     behavior: domain
@@ -396,12 +403,17 @@ rules: #!replace
   - AND,((DOMAIN-SUFFIX,ytimg.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN-SUFFIX,ggpht.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,api.weibo.cn),(NETWORK,udp),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,mapi.weibo.cn),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,sub.weibo.cn),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,we.weibo.cn),(NETWORK,udp),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,api.weibo.com),(NETWORK,udp),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,mapi.weibo.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,sdkapp.uve.weibo.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,wbapp.uve.weibo.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,sdkapp.mob.uve.weibo.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,wbapp.mob.uve.weibo.com),(NETWORK,udp),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,bootrealtime.uve.weibo.com),(NETWORK,udp),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,bootpreload.uve.weibo.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,api.zhihu.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,www.zhihu.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,zhuanlan.zhihu.com),(NETWORK,udp),(DST-PORT,443)),REJECT
@@ -454,14 +466,46 @@ rules: #!replace
   - DOMAIN,opencloud.wostore.cn,DIRECT
   - DOMAIN,auth.wosms.cn,DIRECT
   - DOMAIN-SUFFIX,10099.com.cn,DIRECT
-  # 精确放行正文与开屏改写域，保留广告子域在下一节被拦截
+  # 精确放行正文与开屏 Mock/改写域，前置封死品牌开屏视频/海报专属 CDN 及旁路广告子域
   - DOMAIN,api.weibo.cn,DIRECT
+  - DOMAIN,mapi.weibo.cn,DIRECT
   - DOMAIN,sub.weibo.cn,DIRECT
   - DOMAIN,we.weibo.cn,DIRECT
+  - DOMAIN,api.weibo.com,DIRECT
+  - DOMAIN,mapi.weibo.com,DIRECT
   - DOMAIN,sdkapp.uve.weibo.com,DIRECT
   - DOMAIN,wbapp.uve.weibo.com,DIRECT
   - DOMAIN,sdkapp.mob.uve.weibo.com,DIRECT
   - DOMAIN,wbapp.mob.uve.weibo.com,DIRECT
+  - DOMAIN,bootrealtime.uve.weibo.com,DIRECT
+  - DOMAIN,bootpreload.uve.weibo.com,DIRECT
+  - DOMAIN,dns.weibo.cn,广告过滤
+  - DOMAIN,adpinpai.video.weibocdn.com,广告过滤
+  - DOMAIN-SUFFIX,d0.sinaimg.cn,广告过滤
+  - DOMAIN-SUFFIX,d1.sinaimg.cn,广告过滤
+  - DOMAIN-SUFFIX,d2.sinaimg.cn,广告过滤
+  - DOMAIN-SUFFIX,d3.sinaimg.cn,广告过滤
+  - DOMAIN-SUFFIX,d6.sinaimg.cn,广告过滤
+  - DOMAIN-SUFFIX,d7.sinaimg.cn,广告过滤
+  - DOMAIN-SUFFIX,d8.sinaimg.cn,广告过滤
+  - DOMAIN,fastimage.uve.weibo.com,广告过滤
+  - DOMAIN,adimg.uve.weibo.com,广告过滤
+  - DOMAIN,adimg.vue.weibo.com,广告过滤
+  - DOMAIN,click.uve.weibo.com,广告过滤
+  - DOMAIN,preload-impression.uve.weibo.com,广告过滤
+  - DOMAIN,datacollection.uve.weibo.com,广告过滤
+  - DOMAIN-SUFFIX,uve.weibo.com,广告过滤
+  - DOMAIN-SUFFIX,biz.weibo.com,广告过滤
+  - DOMAIN-SUFFIX,biz.weibo.com.cn,广告过滤
+  - DOMAIN-SUFFIX,ad.weibo.com,广告过滤
+  - DOMAIN-SUFFIX,wax.weibo.com,广告过滤
+  - DOMAIN-SUFFIX,wax.weibo.com.cn,广告过滤
+  - DOMAIN-SUFFIX,alitui.weibo.com,广告过滤
+  - DOMAIN-SUFFIX,alitui.weibo.com.cn,广告过滤
+  - DOMAIN-SUFFIX,dp.im.weibo.cn,广告过滤
+  - DOMAIN-SUFFIX,dsp.edm.weibo.cn,广告过滤
+  - DOMAIN-SUFFIX,zymo.mps.weibo.com,广告过滤
+  - DOMAIN-SUFFIX,weibomingzi.com,广告过滤
   - DOMAIN,api.zhihu.com,DIRECT
   - DOMAIN,www.zhihu.com,DIRECT
   - DOMAIN,zhuanlan.zhihu.com,DIRECT
@@ -527,6 +571,7 @@ rules: #!replace
   - IP-CIDR,118.89.204.198/32,广告过滤,no-resolve
   - DOMAIN-KEYWORD,iyes.youku.com,广告过滤
   - RULE-SET,Ads,广告过滤
+  - RULE-SET,AdsAll,广告过滤
 
   # 5. Gemini 专属（默认走「家宽节点」）+ AI（排在 Google / Microsoft / ChinaDomains 之前）
   - DOMAIN,geller-pa.googleapis.com,Gemini
@@ -685,14 +730,19 @@ http:
     # YouTube
     - youtubei.googleapis.com
     - '*.googlevideo.com'
-    # 微博（开屏 + 信息流）
+    # 微博（冷/热开屏 Mock + 预加载拦截 + 信息流净化）
     - api.weibo.cn
+    - mapi.weibo.cn
     - sub.weibo.cn
     - we.weibo.cn
+    - api.weibo.com
+    - mapi.weibo.com
     - sdkapp.uve.weibo.com
     - wbapp.uve.weibo.com
     - sdkapp.mob.uve.weibo.com
     - wbapp.mob.uve.weibo.com
+    - bootrealtime.uve.weibo.com
+    - bootpreload.uve.weibo.com
     # 知乎（开屏 + 信息流 + 跳转直连）
     - api.zhihu.com
     - www.zhihu.com
@@ -735,6 +785,11 @@ http:
 
   url-rewrite:
     # 原生静态规则：不启动 JS 引擎、零外部依赖，集中清除 11 款国内 App 开屏/弹窗/水印
+    # 微博
+    - >-
+      ^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php) - reject
+    - >-
+      ^https?:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/2\/(?:push\/active|client\/addlog_batch|logservice\/service) - reject
     # 京东
     - >-
       ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=getWidgetV1052 - reject
@@ -881,6 +936,29 @@ http:
     - >-
       ^https?:\/\/xyst\.yuanfudao\.com\/iphone\/splashesV\d - reject-200
 
+  mock:
+    # 微博冷/热启动开屏与预加载接口 0ms 本地秒回空广告 + 24 小时免打扰（不访问远端广告服务器）
+    - match: '^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/interface\/sdk\/sdkad\.php'
+      status-code: 200
+      headers:
+        Content-Type: application/json;charset=utf-8
+      text: '{"needlocation":false,"show_push_splash_ad":false,"code":200,"background_delay_display_time":86400000,"last_ad_show_interval":86400000,"ads":[]}OK'
+    - match: '^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/wbapplua\/wbpullad\.lua'
+      status-code: 200
+      headers:
+        Content-Type: application/json;charset=utf-8
+      text: '{"cached_ad":{"ads":[]},"ads":[],"ad":[],"show_push_splash_ad":false}'
+    - match: '^https?:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/2\/(?:!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)|ad\/(?:preload|realtime|weibointl))'
+      status-code: 200
+      headers:
+        Content-Type: application/json;charset=utf-8
+      text: '{"cached_ad":{"ads":[]},"ads":[],"ad":[],"show_push_splash_ad":false}'
+    - match: '^https?:\/\/boot(?:realtime|preload)\.uve\.weibo\.com\/v\d+\/ad\/'
+      status-code: 200
+      headers:
+        Content-Type: application/json;charset=utf-8
+      text: '{"cached_ad":{"ads":[]},"ads":[],"ad":[],"show_push_splash_ad":false}'
+
   script:
     # ---- 1. 国内 App 开屏与信息流净化（内嵌 payload，零外部脚本下载）----
     - name: stash-pro-ads
@@ -890,13 +968,19 @@ http:
       max-size: 2097152
       timeout: 3
     - name: stash-pro-ads
-      match: '^https?:\/\/(?:api|sub|we)\.weibo\.cn\/2\/!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)'
+      match: '^https?:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/2\/(?:!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)|ad\/(?:preload|realtime|weibointl))'
       type: response
       require-body: true
       max-size: 2097152
       timeout: 3
     - name: stash-pro-ads
-      match: '^https:\/\/(?:api|sub|we)\.weibo\.cn\/\d+\/(?:groups\/timeline|statuses\/(?:unread|friends\/timeline|friends_timeline|video_timeline|container_timeline(?:_hot|_unread)?)|search\/container_timeline)(?:\?|$)'
+      match: '^https?:\/\/boot(?:realtime|preload)\.uve\.weibo\.com\/v\d+\/ad\/'
+      type: response
+      require-body: true
+      max-size: 2097152
+      timeout: 3
+    - name: stash-pro-ads
+      match: '^https:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/\d+\/(?:groups\/timeline|statuses\/(?:unread|friends\/timeline|friends_timeline|video_timeline|container_timeline(?:_hot|_unread)?)|search\/container_timeline)(?:\?|$)'
       type: response
       require-body: true
       max-size: 2097152
@@ -985,8 +1069,11 @@ script-providers:
             const obj = JSON.parse(match[0]);
             if (!obj || typeof obj !== "object" || Array.isArray(obj)) { $done(result); return; }
             if (Array.isArray(obj.ads) && obj.ads.length) { obj.ads = []; changed = true; }
-            if (obj.background_delay_display_time && obj.background_delay_display_time !== 86400000) {
+            if (obj.background_delay_display_time !== 86400000) {
               obj.background_delay_display_time = 86400000; changed = true;
+            }
+            if (obj.last_ad_show_interval !== 86400000) {
+              obj.last_ad_show_interval = 86400000; changed = true;
             }
             if (obj.show_push_splash_ad) { obj.show_push_splash_ad = false; changed = true; }
             if (changed) {
@@ -999,13 +1086,15 @@ script-providers:
           const obj = JSON.parse(body);
           if (!obj || typeof obj !== "object" || Array.isArray(obj)) { $done(result); return; }
 
-          if (/\/wbapplua\/wbpullad\.lua|\/2\/!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)/.test(url)) {
+          if (/\/wbapplua\/wbpullad\.lua|\/2\/(?:!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)|ad\/(?:preload|realtime|weibointl))|\/v\d+\/ad\/(?:preload|realtime)/.test(url)) {
             if (Array.isArray(obj.cached_ad?.ads) && obj.cached_ad.ads.length) {
               obj.cached_ad.ads = []; changed = true;
             }
             if (Array.isArray(obj.ads) && obj.ads.length) { obj.ads = []; changed = true; }
+            if (Array.isArray(obj.ad) && obj.ad.length) { obj.ad = []; changed = true; }
+            if (Array.isArray(obj.data?.ads) && obj.data.ads.length) { obj.data.ads = []; changed = true; }
             if (obj.show_push_splash_ad) { obj.show_push_splash_ad = false; changed = true; }
-          } else if (/^https:\/\/(?:api|sub|we)\.weibo\.cn\//.test(url)) {
+          } else if (/^https:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\//.test(url)) {
             const weiboAd = item => !!item && (
               yes(item.mblogtype) || yes(item.ad_state) || item.promotion?.type === "ad"
             );

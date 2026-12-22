@@ -93,7 +93,7 @@ def validate(c, is_merged=False):
     assert dns['enhanced-mode'] == 'fake-ip'
     assert dns['follow-rule'] is False
     assert 'proxy-server-nameserver' not in dns, 'requires Stash 3.6+; omit for Stash 3.4+ compatibility'
-    assert dns['nameserver'] == ['https://223.5.5.5/dns-query', 'https://1.12.12.12/dns-query']
+    assert dns['nameserver'] == ['https://223.5.5.5/dns-query', 'https://223.6.6.6/dns-query']
     assert all(ns.startswith('https://') for ns in dns['nameserver']), 'plaintext public DNS forbidden'
     for lan_key in ('+.lan', '+.local', '+.home.arpa', 'router.asus.com', 'router.synology.com'):
         assert dns['nameserver-policy'].get(lan_key) == 'system', lan_key
@@ -160,7 +160,7 @@ def validate(c, is_merged=False):
         assert '香港节点' not in groups[name]['proxies'] and 'DIRECT' not in groups[name]['proxies']
         assert 'include-all' not in groups[name] and 'use' not in groups[name]
 
-    assert groups['Spotify']['proxies'][0] == '新加坡节点'
+    assert groups['Spotify']['proxies'][0] == '美国节点'
     assert groups['Telegram']['proxies'][0] == '新加坡节点'
     assert groups['Apple']['proxies'][0] == 'DIRECT'
     assert groups['Microsoft']['proxies'][0] == 'DIRECT'
@@ -168,7 +168,7 @@ def validate(c, is_merged=False):
     assert groups['兜底流量']['proxies'] == ['默认代理', 'DIRECT']
 
     rps = c['rule-providers']
-    assert len(rps) == 20
+    assert len(rps) == 21
     paths = set()
     for name, rp in rps.items():
         assert rp['format'] == 'mrs', name
@@ -178,6 +178,7 @@ def validate(c, is_merged=False):
         paths.add(rp['path'])
         assert rp['interval'] == 86400, name
 
+    assert '217heidai' not in rps['Ads']['url'] and 'AdsAll' in rps, 'oversized 2.3MB ad MRS starves iOS 50MiB NE'
     rules = c['rules']
     assert rules[-1] == 'MATCH,兜底流量'
     refs = set()
@@ -250,14 +251,19 @@ def validate(c, is_merged=False):
     http = c['http']
     assert 'ca' not in http and 'ca-passphrase' not in http
     mitm_hosts = http['mitm']
-    assert len(mitm_hosts) >= 35
+    assert len(mitm_hosts) >= 40
     for host in mitm_hosts:
         h = str(host).lower()
         assert '*' not in h or h == '*.googlevideo.com', f'unexpected wildcard MITM {host}'
         for kw in FORBIDDEN_MITM_KEYWORDS:
             assert kw not in h, f'sensitive keyword {kw!r} in MITM host {host}'
 
-    assert len(http['url-rewrite']) == 67
+    assert len(http['url-rewrite']) == 69
+    assert len(http['mock']) == 4
+    for mk in http['mock']:
+        re.compile(mk['match'])
+        assert mk['status-code'] == 200 and 'ads' in mk['text']
+    assert c.get('log-level') == 'warning'
     for rw in http['url-rewrite']:
         pat, _, _ = rw.rsplit(' ', 2)
         re.compile(pat)
@@ -378,7 +384,9 @@ class Audit(unittest.TestCase):
     def test_routing_fixtures(self):
         tests = {
             'dns.weixin.qq.com.cn': 'DIRECT', 'dns.weixin.qq.com': 'DIRECT',
-            'api.weibo.cn': 'DIRECT', 'sdkapp.uve.weibo.com': 'DIRECT',
+            'api.weibo.cn': 'DIRECT', 'sdkapp.uve.weibo.com': 'DIRECT', 'mapi.weibo.cn': 'DIRECT',
+            'bootpreload.uve.weibo.com': 'DIRECT', 'adpinpai.video.weibocdn.com': '广告过滤', 'd1.sinaimg.cn': '广告过滤',
+            'sdkclick.biz.weibo.com': '广告过滤',
             'api.zhihu.com': 'DIRECT', 'edith.xiaohongshu.com': 'DIRECT',
             'cmpassport.com': 'DIRECT', 'home.ts.net': 'DIRECT', '100.64.1.2': 'DIRECT',
             'umc.danuoyi.alicdn.com': 'REJECT-DROP', 'Aisou.ialicdn.com': 'REJECT-DROP',
@@ -439,6 +447,8 @@ class Audit(unittest.TestCase):
             alter(['proxy-groups', pool_idx, 'type'], 'fallback'),
             alter(['proxy-groups', pool_idx, 'url'], 'http://cp.cloudflare.com/generate_204'),
             alter(['dns', 'nameserver'], ['8.8.8.8']),
+            alter(['log-level'], 'info'),
+            alter(['rule-providers', 'Ads', 'url'], 'https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblockmihomo.mrs'),
             alter(['dns', 'proxy-server-nameserver'], ['223.5.5.5']),
             alter(['sniffer'], {'enable': True}),
             alter(['rule-providers', 'Ads', 'format'], 'yaml'),
