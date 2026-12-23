@@ -172,6 +172,7 @@ function main(config) {
   // Block UDP 443 (QUIC) on domestic splash/feed MITM APIs BEFORE domestic DIRECT rules so Alt-Svc cannot bypass Hako modules.
   ["api.weibo.cn", "mapi.weibo.cn", "sub.weibo.cn", "we.weibo.cn", "api.weibo.com", "mapi.weibo.com",
     "sdkapp.uve.weibo.com", "wbapp.uve.weibo.com", "sdkapp.mob.uve.weibo.com", "wbapp.mob.uve.weibo.com",
+    "bootrealtime.uve.weibo.com", "bootpreload.uve.weibo.com",
     "api.zhihu.com", "www.zhihu.com", "zhuanlan.zhihu.com", "edith.xiaohongshu.com", "www.xiaohongshu.com",
     "acs.m.taobao.com", "guide-acs.m.taobao.com", "acs.m.goofish.com", "api.m.jd.com",
     "m5.amap.com", "amap-aos-info-nogw.amap.com", "api.pinduoduo.com", "api.yangkeduo.com",
@@ -180,11 +181,16 @@ function main(config) {
   });
   // Pre-block ad subhosts that sit under protected domestic parent suffixes.
   ["ad.weixin.qq.com", "dns.weibo.cn", "fastimage.uve.weibo.com", "adimg.uve.weibo.com", "adimg.vue.weibo.com",
-    "kadmimage.biz.weibo.com", "preload-impression.uve.weibo.com", "appcloud.zhihu.com", "appcloud2.in.zhihu.com",
+    "kadmimage.biz.weibo.com", "preload-impression.uve.weibo.com", "click.uve.weibo.com", "datacollection.uve.weibo.com",
+    "adpinpai.video.weibocdn.com", "appcloud.zhihu.com", "appcloud2.in.zhihu.com",
     "crash2.zhihu.com", "mqtt.zhihu.com", "sugar.zhihu.com"].forEach(function (d) { rules.push("DOMAIN," + d + "," + ADS); });
   // Connectivity protection is deliberately narrower than all of qq.com/tencent.com.
-  ["sdkapp.uve.weibo.com", "wbapp.uve.weibo.com", "sdkapp.mob.uve.weibo.com", "wbapp.mob.uve.weibo.com"].forEach(function (d) { rules.push("DOMAIN," + d + ",DIRECT"); });
-  ["uve.weibo.com", "biz.weibo.com"].forEach(function (d) { domain(d, ADS); });
+  ["sdkapp.uve.weibo.com", "wbapp.uve.weibo.com", "sdkapp.mob.uve.weibo.com", "wbapp.mob.uve.weibo.com",
+    "bootrealtime.uve.weibo.com", "bootpreload.uve.weibo.com"].forEach(function (d) { rules.push("DOMAIN," + d + ",DIRECT"); });
+  ["d0.sinaimg.cn", "d1.sinaimg.cn", "d2.sinaimg.cn", "d3.sinaimg.cn", "d6.sinaimg.cn", "d7.sinaimg.cn", "d8.sinaimg.cn",
+    "uve.weibo.com", "biz.weibo.com", "biz.weibo.com.cn", "ad.weibo.com", "wax.weibo.com", "wax.weibo.com.cn",
+    "alitui.weibo.com", "alitui.weibo.com.cn", "dp.im.weibo.cn", "dsp.edm.weibo.cn", "zymo.mps.weibo.com",
+    "weibomingzi.com"].forEach(function (d) { domain(d, ADS); });
   ["weixin.qq.com", "weixin.com", "wechat.com", "qq.com.cn", "teg.tencent-cloud.net", "wx.qq.com", "weixinbridge.com",
     "qpic.cn", "qlogo.cn", "weibo.cn", "weibo.com.cn", "weibo.com", "sinaimg.cn", "weibocdn.com",
     "zhihu.com", "zhimg.com", "push.apple.com", "cmpassport.com", "id6.me", "10099.com.cn"].forEach(function (d) { domain(d, "DIRECT"); });

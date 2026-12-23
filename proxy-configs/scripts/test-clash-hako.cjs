@@ -198,8 +198,10 @@ test('node-to-node dialer chain preserved; dangling/cycle rejected',()=>{
   f.proxies[1]['dialer-proxy']='OLD'; assert.throws(()=>run(f),/旧策略组/);
 });
 test('domestic connectivity protection precedes ad rejection',()=>{
-  for(const d of ['short.weixin.qq.com','api.weibo.cn','mapi.weibo.cn','www.zhihu.com','courier.push.apple.com','open.e.189.cn','sdkapp.uve.weibo.com'])
+  for(const d of ['short.weixin.qq.com','api.weibo.cn','mapi.weibo.cn','www.zhihu.com','courier.push.apple.com','open.e.189.cn','sdkapp.uve.weibo.com','bootrealtime.uve.weibo.com'])
     assert.equal(route(output,d,'TCP',443,['QXH-Ads']),'DIRECT');
+  for(const d of ['adpinpai.video.weibocdn.com','d1.sinaimg.cn','sdkclick.biz.weibo.com','dp.im.weibo.cn','wax.weibo.com'])
+    assert.equal(route(output,d,'TCP',443,[]),'REJECT',d);
   assert.equal(route(output,'umc.danuoyi.alicdn.com','TCP',443,['QXH-Ads']),'REJECT-DROP');
   assert.equal(route(output,'a.xz.fbcdn.net','TCP',443,['QXH-Ads']),'REJECT-DROP');
 });

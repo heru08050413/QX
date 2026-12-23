@@ -387,6 +387,7 @@ class ClashIsoAuditTests(unittest.TestCase):
             "dns.weixin.qq.com",
             "mapi.weibo.cn",
             "sdkapp.uve.weibo.com",
+            "bootrealtime.uve.weibo.com",
             "amdc.alipay.com",
             "c-hzgt2.getui.com",
             "open.e.189.cn",
@@ -395,6 +396,16 @@ class ClashIsoAuditTests(unittest.TestCase):
             self.assertEqual(
                 evaluate_rule(rules, host, active_sets=("广告",)), "DIRECT", host
             )
+        for wb_ad in [
+            "adpinpai.video.weibocdn.com",
+            "d0.sinaimg.cn",
+            "d1.sinaimg.cn",
+            "d8.sinaimg.cn",
+            "sdkclick.biz.weibo.com",
+            "dp.im.weibo.cn",
+            "wax.weibo.com",
+        ]:
+            self.assertEqual(evaluate_rule(rules, wb_ad, "TCP", 443), "广告拦截", wb_ad)
 
         # Telemetry circuit breaker beats 广告 and uses REJECT-DROP
         for host in [

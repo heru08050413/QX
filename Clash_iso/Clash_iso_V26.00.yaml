@@ -637,6 +637,8 @@ rules:
   - AND,((DOMAIN,wbapp.uve.weibo.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,sdkapp.mob.uve.weibo.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,wbapp.mob.uve.weibo.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,bootrealtime.uve.weibo.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,bootpreload.uve.weibo.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,api.zhihu.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,www.zhihu.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,zhuanlan.zhihu.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
@@ -674,13 +676,35 @@ rules:
   - DOMAIN,adimg.vue.weibo.com,广告拦截
   - DOMAIN,kadmimage.biz.weibo.com,广告拦截
   - DOMAIN,preload-impression.uve.weibo.com,广告拦截
-  # 放行微博 SDK 启动接口域名级直连,避免广告规则集合整域阻断导致微博启动转圈
+  - DOMAIN,click.uve.weibo.com,广告拦截
+  - DOMAIN,datacollection.uve.weibo.com,广告拦截
+  - DOMAIN,adpinpai.video.weibocdn.com,广告拦截
+  - DOMAIN-SUFFIX,d0.sinaimg.cn,广告拦截
+  - DOMAIN-SUFFIX,d1.sinaimg.cn,广告拦截
+  - DOMAIN-SUFFIX,d2.sinaimg.cn,广告拦截
+  - DOMAIN-SUFFIX,d3.sinaimg.cn,广告拦截
+  - DOMAIN-SUFFIX,d6.sinaimg.cn,广告拦截
+  - DOMAIN-SUFFIX,d7.sinaimg.cn,广告拦截
+  - DOMAIN-SUFFIX,d8.sinaimg.cn,广告拦截
+  # 放行微博 SDK/开屏模块接口域名级直连,避免广告规则集合整域阻断导致微博启动转圈
   - DOMAIN,sdkapp.uve.weibo.com,DIRECT
   - DOMAIN,wbapp.uve.weibo.com,DIRECT
   - DOMAIN,sdkapp.mob.uve.weibo.com,DIRECT
   - DOMAIN,wbapp.mob.uve.weibo.com,DIRECT
+  - DOMAIN,bootrealtime.uve.weibo.com,DIRECT
+  - DOMAIN,bootpreload.uve.weibo.com,DIRECT
   - DOMAIN-SUFFIX,uve.weibo.com,广告拦截
   - DOMAIN-SUFFIX,biz.weibo.com,广告拦截
+  - DOMAIN-SUFFIX,biz.weibo.com.cn,广告拦截
+  - DOMAIN-SUFFIX,ad.weibo.com,广告拦截
+  - DOMAIN-SUFFIX,wax.weibo.com,广告拦截
+  - DOMAIN-SUFFIX,wax.weibo.com.cn,广告拦截
+  - DOMAIN-SUFFIX,alitui.weibo.com,广告拦截
+  - DOMAIN-SUFFIX,alitui.weibo.com.cn,广告拦截
+  - DOMAIN-SUFFIX,dp.im.weibo.cn,广告拦截
+  - DOMAIN-SUFFIX,dsp.edm.weibo.cn,广告拦截
+  - DOMAIN-SUFFIX,zymo.mps.weibo.com,广告拦截
+  - DOMAIN-SUFFIX,weibomingzi.com,广告拦截
   - DOMAIN-SUFFIX,weibo.cn,DIRECT
   - DOMAIN-SUFFIX,weibo.com.cn,DIRECT
   - DOMAIN-SUFFIX,weibo.com,DIRECT
