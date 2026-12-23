@@ -368,9 +368,12 @@ foreach ($domain in @('api.weibo.cn', 'mapi.weibo.com', 'wx1.sinaimg.cn', 'video
 }
 Assert-True (-not $active.Contains('DOMAIN-SUFFIX,sdkapp.uve.weibo.com,REJECT') -and -not $active.Contains('DOMAIN,sdkapp.uve.weibo.com,REJECT')) 'Weibo SDK rejection rule reintroduced'
 Assert-True ((First-LocalDomainRule 'kadmimage.biz.weibo.com') -ceq 'DOMAIN,kadmimage.biz.weibo.com,REJECT') 'Weibo kadmimage must resolve to REJECT'
-foreach ($domain in @('bootpreload.uve.weibo.com', 'adstrategy.biz.weibo.com')) {
+foreach ($domain in @('bootrealtime.uve.weibo.com', 'bootpreload.uve.weibo.com', 'adstrategy.biz.weibo.com')) {
     Assert-True ((First-LocalDomainRule $domain).EndsWith(',REJECT-200')) "Weibo launch ad host must resolve to REJECT-200: $domain"
     Assert-True ($active.Contains("AND,((DOMAIN,$domain),(PROTOCOL,UDP)),REJECT")) "Missing UDP REJECT for $domain"
+}
+foreach ($domain in @('adpinpai.video.weibocdn.com', 'd0.sinaimg.cn', 'd1.sinaimg.cn', 'd8.sinaimg.cn', 'sdkclick.biz.weibo.com', 'dp.im.weibo.cn', 'wax.weibo.com')) {
+    Assert-True ((First-LocalDomainRule $domain).EndsWith(',REJECT')) "Weibo splash CDN/ad host must resolve to REJECT: $domain"
 }
 Assert-True ($active.Contains('DOMAIN-SUFFIX,xz.fbcdn.net,REJECT-DROP') -and $active.Contains('DOMAIN-SUFFIX,xy.fbcdn.net,REJECT-DROP')) 'Meta tracking REJECT-DROP rules missing'
 $dnsWeixinIdx = [array]::IndexOf($active, 'DOMAIN,dns.weixin.qq.com,DIRECT')
