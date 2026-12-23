@@ -1719,7 +1719,27 @@ rules:
       match: c-hzgt2.getui.com
       policy: DIRECT
 
-  # 微博仅精确拦图片广告；混合 SDK/API 保持可达并交给响应脚本处理。
+  # 微博混合 SDK/开屏接口精确放行（交由 map_locals 0ms 本地秒回空广告 + 脚本处理）
+  - domain:
+      match: sdkapp.uve.weibo.com
+      policy: DIRECT
+  - domain:
+      match: wbapp.uve.weibo.com
+      policy: DIRECT
+  - domain:
+      match: sdkapp.mob.uve.weibo.com
+      policy: DIRECT
+  - domain:
+      match: wbapp.mob.uve.weibo.com
+      policy: DIRECT
+  - domain:
+      match: bootrealtime.uve.weibo.com
+      policy: DIRECT
+  - domain:
+      match: bootpreload.uve.weibo.com
+      policy: DIRECT
+
+  # 微博开屏视频/海报专属 CDN 及广告子域前置阻断（排在 weibo/weibocdn/sinaimg 直连之前）
   - domain:
       match: fastimage.uve.weibo.com
       policy: REJECT
@@ -1728,6 +1748,75 @@ rules:
       policy: REJECT
   - domain:
       match: adimg.vue.weibo.com
+      policy: REJECT
+  - domain:
+      match: click.uve.weibo.com
+      policy: REJECT
+  - domain:
+      match: preload-impression.uve.weibo.com
+      policy: REJECT
+  - domain:
+      match: datacollection.uve.weibo.com
+      policy: REJECT
+  - domain:
+      match: dns.weibo.cn
+      policy: REJECT
+  - domain:
+      match: adpinpai.video.weibocdn.com
+      policy: REJECT
+  - domain_suffix:
+      match: d0.sinaimg.cn
+      policy: REJECT
+  - domain_suffix:
+      match: d1.sinaimg.cn
+      policy: REJECT
+  - domain_suffix:
+      match: d2.sinaimg.cn
+      policy: REJECT
+  - domain_suffix:
+      match: d3.sinaimg.cn
+      policy: REJECT
+  - domain_suffix:
+      match: d6.sinaimg.cn
+      policy: REJECT
+  - domain_suffix:
+      match: d7.sinaimg.cn
+      policy: REJECT
+  - domain_suffix:
+      match: d8.sinaimg.cn
+      policy: REJECT
+  - domain_suffix:
+      match: uve.weibo.com
+      policy: REJECT
+  - domain_suffix:
+      match: biz.weibo.com
+      policy: REJECT
+  - domain_suffix:
+      match: biz.weibo.com.cn
+      policy: REJECT
+  - domain_suffix:
+      match: ad.weibo.com
+      policy: REJECT
+  - domain_suffix:
+      match: wax.weibo.com
+      policy: REJECT
+  - domain_suffix:
+      match: wax.weibo.com.cn
+      policy: REJECT
+  - domain_suffix:
+      match: alitui.weibo.com
+      policy: REJECT
+  - domain_suffix:
+      match: alitui.weibo.com.cn
+      policy: REJECT
+  - domain_suffix:
+      match: dp.im.weibo.cn
+      policy: REJECT
+  - domain_suffix:
+      match: dsp.edm.weibo.cn
+      policy: REJECT
+  - domain_suffix:
+      match: zymo.mps.weibo.com
       policy: REJECT
 
   # ── 1. 微博/新浪保护区 → 直连(必须先于广告规则集) ──
@@ -2985,6 +3074,10 @@ mitm:
       - mapi.weibo.com
       - sdkapp.uve.weibo.com
       - wbapp.uve.weibo.com
+      - sdkapp.mob.uve.weibo.com
+      - wbapp.mob.uve.weibo.com
+      - bootrealtime.uve.weibo.com
+      - bootpreload.uve.weibo.com
       # B 站(仅 API 域)
       - app.bilibili.com
       - api.bilibili.com
@@ -3036,6 +3129,29 @@ url_rewrites:
 
 header_rewrites: []
 body_rewrites: []
+
+# 微博冷/热启动开屏与预加载接口 0ms 本地秒回空广告 + 24 小时免打扰
+map_locals:
+  - match: '^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/interface\/sdk\/sdkad\.php'
+    status_code: 200
+    headers:
+      Content-Type: application/json;charset=utf-8
+    body: '{"needlocation":false,"show_push_splash_ad":false,"code":200,"background_delay_display_time":86400000,"last_ad_show_interval":86400000,"ads":[]}OK'
+  - match: '^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/wbapplua\/wbpullad\.lua'
+    status_code: 200
+    headers:
+      Content-Type: application/json;charset=utf-8
+    body: '{"cached_ad":{"ads":[]},"ads":[],"ad":[],"show_push_splash_ad":false}'
+  - match: '^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)|ad\/(?:preload|realtime|weibointl))'
+    status_code: 200
+    headers:
+      Content-Type: application/json;charset=utf-8
+    body: '{"cached_ad":{"ads":[]},"ads":[],"ad":[],"show_push_splash_ad":false}'
+  - match: '^https?:\/\/boot(?:realtime|preload)\.uve\.weibo\.com\/v\d+\/ad\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json;charset=utf-8
+    body: '{"cached_ad":{"ads":[]},"ads":[],"ad":[],"show_push_splash_ad":false}'
 
 
 # =====================================================================

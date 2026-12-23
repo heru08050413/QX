@@ -278,9 +278,17 @@ class Audit(unittest.TestCase):
             self.assertEqual(route(self.config, host=h), 'DIRECT')
         for h in IMAGES:
             self.assertEqual(route(self.config, host=h), 'REJECT')
-        for h in ['api.weibo.cn', 'sdkapp.uve.weibo.com', 'bootpreload.uve.weibo.com',
+        for h in ['api.weibo.cn', 'sdkapp.uve.weibo.com', 'bootrealtime.uve.weibo.com', 'bootpreload.uve.weibo.com',
                   'wx1.sinaimg.cn', 'video.weibocdn.com']:
             self.assertEqual(route(self.config, host=h), 'DIRECT')
+        for h in ['adpinpai.video.weibocdn.com', 'd0.sinaimg.cn', 'd1.sinaimg.cn', 'd8.sinaimg.cn',
+                  'sdkclick.biz.weibo.com', 'dp.im.weibo.cn', 'wax.weibo.com']:
+            self.assertEqual(route(self.config, host=h), 'REJECT')
+        self.assertEqual(len(self.config['map_locals']), 4)
+        for ml in self.config['map_locals']:
+            re.compile(ml['match'])
+            self.assertEqual(ml['status_code'], 200)
+            self.assertIn('ads', ml['body'])
         for h in ['youtubei.googleapis.com', 'init-stream.maasea.workers.dev', 'rr1.googlevideo.com']:
             self.assertEqual(route(self.config, host=h), 'YouTube')
         for h in ['mp.weixin.qq.com', 'api.zhihu.com', 'youtubei.googleapis.com', 'rr1.googlevideo.com',
