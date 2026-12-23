@@ -118,6 +118,12 @@ function Check-Config([string]$Source) {
         $index = [array]::IndexOf($rules,"DOMAIN,$hostName,REJECT")
         Assert ($index -ge 0 -and $index -lt [array]::IndexOf($rules,'DOMAIN-SUFFIX,weibo.com,DIRECT')) "Shadowed Weibo image block: $hostName"
     }
+    Assert ([array]::IndexOf($rules,'DOMAIN,sdkapp.uve.weibo.com,DIRECT') -ge 0 -and [array]::IndexOf($rules,'DOMAIN,sdkapp.uve.weibo.com,DIRECT') -lt [array]::IndexOf($rules,'DOMAIN-SUFFIX,uve.weibo.com,REJECT')) 'sdkapp.uve.weibo.com DIRECT must precede uve.weibo.com REJECT'
+    foreach ($splashReject in @('DOMAIN,adpinpai.video.weibocdn.com,REJECT','DOMAIN-SUFFIX,d1.sinaimg.cn,REJECT','DOMAIN-SUFFIX,biz.weibo.com,REJECT','DOMAIN-SUFFIX,dp.im.weibo.cn,REJECT')) {
+        $idx = [array]::IndexOf($rules,$splashReject)
+        Assert ($idx -ge 0 -and $idx -lt [array]::IndexOf($rules,'DOMAIN-SUFFIX,weibo.com,DIRECT')) "Weibo splash reject missing or shadowed: $splashReject"
+    }
+    Assert (@($s['Rewrite'] | Where-Object { $_ -match 'mock-response-body' -and $_ -match '86400000' }).Count -ge 1) 'Missing Weibo 0ms mock-response-body rewrite'
     foreach ($rule in $removed) { Assert ($rule -notin $rules) "Stale harmful/shadowed rule: $rule" }
     foreach ($needRule in @('DOMAIN-SUFFIX,umeng.com,REJECT-DROP','DOMAIN-SUFFIX,adsdk.com,REJECT-DROP','DOMAIN,dig.bdurl.net,REJECT','DOMAIN,cloudflare-dns.com,代理节点','IP-CIDR,1.1.1.1/32,代理节点,no-resolve','DOMAIN-SUFFIX,ts.net,DIRECT','DOMAIN-SUFFIX,cmpassport.com,DIRECT','AND,((DOMAIN,edith.xiaohongshu.com),(PROTOCOL,QUIC)),REJECT','AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT','AND,((DOMAIN,api.m.jd.com),(PROTOCOL,QUIC)),REJECT','DOMAIN-SUFFIX,claude.com,人工智能','DOMAIN-SUFFIX,claudeusercontent.com,人工智能','DOMAIN,sydney.bing.com,人工智能','DOMAIN-SUFFIX,grok.com,人工智能','DOMAIN-SUFFIX,wabi.ai,人工智能','DOMAIN-SUFFIX,discord.com,代理节点','DOMAIN-SUFFIX,notion.com,代理节点')) {
         Assert ($needRule -in $rules) "Missing required local rule: $needRule"
