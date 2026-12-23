@@ -78,6 +78,11 @@ function Check([string]$Text) {
         $index=[array]::IndexOf($rules,"host, $name, reject")
         Assert ($index -ge 0 -and $index -lt [array]::IndexOf($rules,'host-suffix, weibo.com, direct')) "Shadowed image reject: $name"
     }
+    Assert ([array]::IndexOf($rules,'host, sdkapp.uve.weibo.com, direct') -ge 0 -and [array]::IndexOf($rules,'host, sdkapp.uve.weibo.com, direct') -lt [array]::IndexOf($rules,'host-suffix, uve.weibo.com, reject')) 'sdkapp.uve.weibo.com direct must precede uve.weibo.com reject'
+    foreach ($splashReject in @('host, adpinpai.video.weibocdn.com, reject','host-suffix, d1.sinaimg.cn, reject','host-suffix, biz.weibo.com, reject','host-suffix, dp.im.weibo.cn, reject')) {
+        $idx=[array]::IndexOf($rules,$splashReject)
+        Assert ($idx -ge 0 -and $idx -lt [array]::IndexOf($rules,'host-suffix, weibo.com, direct')) "Weibo splash reject missing or shadowed: $splashReject"
+    }
     foreach ($badRule in @('host-suffix, siftscience.com, reject','host-keyword, umeng, reject','host-keyword, adsdk, reject','geoip, CN, direct, no-resolve')) {
         Assert ($badRule -notin $rules) "Stale/invalid local rule: $badRule"
     }
@@ -138,7 +143,7 @@ function Check([string]$Text) {
         Assert ($value -in $s['general']) "Invalid general field: $value"
     }
     Assert ('skip_validating_cert = false' -in $s['mitm']) 'TLS validation weakened'
-    Assert ($s['rewrite_local'].Count -eq 0) 'Unverified rewrite enabled'
+    Assert ($s['rewrite_local'].Count -eq 5 -and (@($s['rewrite_local'] | Where-Object { $_ -notmatch ' url reject(-dict)?$' }).Count -eq 0)) 'Only audited static Weibo reject/reject-dict rewrites allowed in rewrite_local'
     Assert ('final, 兜底策略' -eq $rules[-1]) 'Final changed'
     Assert (@($s['task_local'] | Where-Object { $_ -notmatch '^event-interaction ' -and $_ -notmatch 'enabled=false$' }).Count -eq 0) 'Scheduled task unexpectedly enabled'
 }
