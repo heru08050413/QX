@@ -286,8 +286,8 @@ ipasn-url = https://raw.githubusercontent.com/P3TERX/GeoLite.mmdb/download/GeoLi
 #   ⚠️ 真机验证: 导入后确认 ①YouTube 播放正常 ②微博/B站广告仍被拦.
 # =====================================================================
 [Remote Proxy]
-27bf3dfb10d0669e = https://YOUR_AIRPORT_1/subscribe?token=__REDACTED__,udp=true,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=true,flexible-sni=false,block-quic=true
-0f2304f2a4b69e1d = https://YOUR_AIRPORT_2/subscribe?token=__REDACTED__,udp=true,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=true,flexible-sni=false,block-quic=true
+27bf3dfb10d0669e = https://YOUR_AIRPORT_1/subscribe?token=__REDACTED__,udp=true,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=false,flexible-sni=false,block-quic=true
+0f2304f2a4b69e1d = https://YOUR_AIRPORT_2/subscribe?token=__REDACTED__,udp=true,fast-open=default,vmess-aead=true,skip-cert-verify=false,enabled=false,flexible-sni=false,block-quic=true
 
 
 # =====================================================================
@@ -781,7 +781,7 @@ https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/OKX.list, policy=狮�
 https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/Binance.list, policy=狮城节点, tag=Binance@奶思, enabled=true
 
 # 其他
-https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/Soul.list, policy=台湾节点, tag=Soul@奶思, enabled=true
+https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/Soul.list, policy=代理节点, tag=Soul@奶思, enabled=true
 https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/Talkatone.list, policy=美国节点, tag=Talkatone@奶思, enabled=true
 
 # 局域网直连
@@ -814,6 +814,11 @@ https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/GeoIP_CN.list, policy=
 # [Script]
 # =====================================================================
 [Script]
+# YouTube 去广告 + 画中画/后台播放 (Loon 原生语法, 替代 Surge .sgmodule 消除 "3条异常脚本配置无法解析" 告警)
+# 锁定 Maasea 审计 commit SHA, 配套 [Mitm] 中的 youtubei.googleapis.com 与 *.googlevideo.com
+http-response ^https:\/\/youtubei\.googleapis\.com\/(youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config))(\?(.*))?$ script-path=https://raw.githubusercontent.com/Maasea/sgmodule/65075cdb388fc5e3094afd7e7314c67b243f3525/Script/Youtube/youtube.response.js, requires-body=true, binary-body-mode=true, tag=youtube.response, argument="{\"captionLang\":\"off\",\"blockUpload\":true,\"blockImmersive\":true,\"blockShorts\":false,\"debug\":false}"
+http-request ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&ack.* script-path=https://raw.githubusercontent.com/Maasea/sgmodule/65075cdb388fc5e3094afd7e7314c67b243f3525/Script/Youtube/youtube.request.js, requires-body=true, binary-body-mode=true, tag=youtube.request.init, argument="{\"captionLang\":\"off\"}"
+http-request ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event script-path=https://raw.githubusercontent.com/Maasea/sgmodule/65075cdb388fc5e3094afd7e7314c67b243f3525/Script/Youtube/youtube.request.js, requires-body=true, binary-body-mode=true, tag=youtube.request.log_event
 
 
 # =====================================================================
@@ -838,18 +843,8 @@ https://github.com/fmz200/wool_scripts/raw/main/Loon/plugin/cookies.plugin, enab
 # Loon 完全兼容 Surge .sgmodule 格式, 可直接引用
 https://raw.githubusercontent.com/zmqcherish/proxy-script/1d9f51bc9a0077d81998bb503ee6158ca83faa73/weibo.sgmodule, enabled=true
 
-# YouTube 去广告 + 画中画/后台播放 (V26.00 YouTube 功能审查补缺)
-# 此前 Loon 是五套中唯一【无】YouTube 去广告/小窗的 (SR/Egern 均有).
-# 用 Maasea 官方 sgmodule (巡检已盯此 URL), 与 weibo 同款直引先例:
-#   [Script] youtubei 响应改写 (去广告 + 解锁 PiP/后台播放)
-#   [Script] initplayback 请求处理 + log_event 请求处理 (共三钩子)
-#   当前上游无 Map Local/Rule 段, 不把旧模块结构当成已生效功能。
-#   [MITM] 自动并入 *.googlevideo.com + youtubei.googleapis.com
-# 能耗实话: googlevideo 进 MITM 会解密视频流连接, 播放发热略增
-#   (与 Egern v6.3.0 同款取舍: 完整去广告 > 省电; SR 走的是反向取舍).
-# 客户端配套: YouTube App 设置→播放→画中画 开启; 后台播放 开启.
-# 上游默认屏蔽上传=true; 手机需核对实际参数替换与三钩子加载, 勿重复叠包。
-https://raw.githubusercontent.com/Maasea/sgmodule/65075cdb388fc5e3094afd7e7314c67b243f3525/YouTube.Enhance.sgmodule, policy=油管视频, enabled=true
+# YouTube 去广告 + 画中画/后台播放已改为上方 [Script] 原生 Loon 语法 (经 Loon 3.5.5 真机 MCP 实测验证:
+# 直接引用 Surge 版 YouTube.Enhance.sgmodule 会报 "无法识别旧 Script 类型" 导致 3 条脚本全部失效).
 
 # 国内 App 广告拦截 (730+ App, 锁定 2026-11-25 审计 commit)
 https://raw.githubusercontent.com/fmz200/wool_scripts/cecfa51b91338d127bd7d768be30ccaed5864a8d/Loon/plugin/blockAds.plugin, enabled=true
@@ -897,7 +892,7 @@ https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/863858b49220edddd6a4
 # 高敏感子域排除 (登录/支付/银行/图片视频 CDN)
 # Loon 的 - 前缀表示该 hostname 不进行 MITM 解密
 # 2026-11-05 补齐银行/支付/政务排除: blockAds 插件会注入约 60 个此类主机(安全基线).
-hostname = -www.google.com, -passport.weibo.cn, -login.sina.com.cn, -pay.weibo.cn, -security.weibo.cn, -account.bilibili.com, -passport.bilibili.com, -pay.bilibili.com, -account.zhihu.com, -*.alipay.com, -*.unionpay.com, -*.cmbchina.com, -*.icbc.com.cn, -*.icloud.com, -wx1.sinaimg.cn, -wx2.sinaimg.cn, -wx3.sinaimg.cn, -wx4.sinaimg.cn, -tva1.sinaimg.cn, -tva2.sinaimg.cn, -tva3.sinaimg.cn, -tva4.sinaimg.cn, -us.sinaimg.cn, -video.weibocdn.com, -12306.cn, -*.12306.cn, -alipay.com, -alipay.com.cn, -*.alipay.com.cn, api.weibo.cn, mapi.weibo.cn, api.weibo.com, mapi.weibo.com, sdkapp.uve.weibo.com, wbapp.uve.weibo.com, sdkapp.mob.uve.weibo.com, wbapp.mob.uve.weibo.com, bootrealtime.uve.weibo.com, bootpreload.uve.weibo.com, app.bilibili.com, api.bilibili.com, api.live.bilibili.com, api.vc.bilibili.com, grpc.biliapi.net, mp.weixin.qq.com, api.zhihu.com, m5.amap.com, youtubei.googleapis.com, spclient.wg.spotify.com, edith.xiaohongshu.com, api.m.jd.com, apiv4.yangkeduo.com, api.pinduoduo.com, flowplus.meituan.net, interface.music.163.com, t7z.cupid.iqiyi.com, mobile.api.hunantv.com, boxjs.com, boxjs.net, sub.store, script.hub, -*.abchina.com, -*.abchina.com.cn, -*.boc.cn, -*.psbc.com, -*.bankcomm.cn, -*.cmbc.com.cn, -*.spdb.com.cn, -*.spdbccc.com.cn, -*.cebbank.com, -*.ecitic.com, -*.citicbank.com, -*.pingan.com.cn, -*.hxb.com.cn, -*.cibfintech.com, -*.bankofbeijing.com.cn, -*.jsbchina.cn, -*.jlbank.com.cn, -*.grcbank.com, -*.aibank.com, -*.z-bank.com, -cgbank.oss-cn-shenzhen.aliyuncs.com, -*.tenpay.com, -*.gov.cn, -*.ccb.com, -*.95516.com, -*.bankcomm.com, -*.pingan.com, -*.10010.cn, -*.10010.com, -*.10086.cn, -*.10jqka.com.cn, -*.115.com, -*.115cdn.com, -*.189.cn, -*.51credit.com, -*.95504.net, -*.95508.com, -*.95598pay.com, -*.aia.com.cn, -*.airchina.com, -*.airchina.com.cn, -*.alipan.com, -*.aliyundrive.com, -*.antgroup.com, -*.apple.com, -*.apple.com.akadns.net, -*.bestpay.com.cn, -*.binance.com, -*.binance.info, -*.bitget.com, -*.bnbstatic.com, -*.bocd.com.cn, -*.bosc.cn, -*.bybit.com, -*.cbhb.com.cn, -*.ceair.com, -*.cgbchina.com.cn, -*.cgws.com, -*.chinaeastair.com, -*.chinalife.com.cn, -*.chinamobile.com, -*.chinatelecom.com.cn, -*.chinaunicom.com, -*.cib.com.cn, -*.cicc.com, -*.citics.com, -*.cmschina.com, -*.coinbase.com, -*.cpic.com.cn, -*.cqcbank.com, -*.csair.com, -*.csc108.com, -*.ctfile.com, -*.czbank.com, -*.duxiaoman.com, -*.e-chinalife.com, -*.eastmoney.com, -*.ebscn.com, -*.epicc.com.cn, -*.essencesecurities.com, -*.foundersc.com, -*.futuhk.com, -*.futunn.com, -*.gate.io, -*.gf.com.cn, -*.go189.cn, -*.gtja.com, -*.guosen.com.cn, -*.helipay.com, -*.hfbank.com.cn, -*.hnair.com, -*.hsbank.com.cn, -*.htsc.com.cn, -*.htx.com, -*.ibkr.com, -*.interactivebrokers.com, -*.itiger.com, -*.jdpay.com, -*.jr.jd.com, -*.jr.mi.com, -*.jrj.com, -*.jrj.com.cn, -*.kraken.com, -*.kucoin.com, -*.lakala.com, -*.mcloud.139.com, -*.metamask.io, -*.nbcb.com.cn, -*.newchinalife.com, -*.njcb.com.cn, -*.okx.com, -*.orientsec.com.cn, -*.pan.baidu.com, -*.pay.weixin.qq.com, -*.phantom.app, -*.picc.com.cn, -*.quark.cn, -*.shenzhentong.com, -*.sichuanair.com, -*.sinosig.com, -*.srcb.com, -*.swhysc.com, -*.taikang.com, -*.tenpay.com.cn, -*.thsi.cn, -*.tigerbrokers.com, -*.ts.net, -*.u51.com, -*.umetrip.com, -*.variflight.com, -*.wostore.cn, -*.xiamenair.com, -*.xueqiu.com, -*.ysepay.com, -*.zhongan.com, -119.29.29.*, -account.amap.com, -api-account.soulapp.cn, -api-pay.soulapp.cn, -cloud.189.cn, -img.t.sinajs.cn, -pan.baidu.com, -pan.quark.cn, -pay.amap.com, -pcs.baidu.com, -security.wechat.com, -sso.ifanr.com, -audiobookpay.kuwo.cn, -musicpay.kuwo.cn, -tvax1.sinaimg.cn, -tvax2.sinaimg.cn, -tvax3.sinaimg.cn, -tvax4.sinaimg.cn, -wallet.amap.com, -weixin110.qq.com, -ww1.sinaimg.cn, -ww2.sinaimg.cn, -ww3.sinaimg.cn, -ww4.sinaimg.cn
+hostname = -www.google.com, -passport.weibo.cn, -login.sina.com.cn, -pay.weibo.cn, -security.weibo.cn, -account.bilibili.com, -passport.bilibili.com, -pay.bilibili.com, -account.zhihu.com, -*.alipay.com, -*.unionpay.com, -*.cmbchina.com, -*.icbc.com.cn, -*.icloud.com, -wx1.sinaimg.cn, -wx2.sinaimg.cn, -wx3.sinaimg.cn, -wx4.sinaimg.cn, -tva1.sinaimg.cn, -tva2.sinaimg.cn, -tva3.sinaimg.cn, -tva4.sinaimg.cn, -us.sinaimg.cn, -video.weibocdn.com, -12306.cn, -*.12306.cn, -alipay.com, -alipay.com.cn, -*.alipay.com.cn, api.weibo.cn, mapi.weibo.cn, api.weibo.com, mapi.weibo.com, sdkapp.uve.weibo.com, wbapp.uve.weibo.com, sdkapp.mob.uve.weibo.com, wbapp.mob.uve.weibo.com, bootrealtime.uve.weibo.com, bootpreload.uve.weibo.com, app.bilibili.com, api.bilibili.com, api.live.bilibili.com, api.vc.bilibili.com, grpc.biliapi.net, mp.weixin.qq.com, api.zhihu.com, m5.amap.com, youtubei.googleapis.com, *.googlevideo.com, spclient.wg.spotify.com, edith.xiaohongshu.com, api.m.jd.com, apiv4.yangkeduo.com, api.pinduoduo.com, flowplus.meituan.net, interface.music.163.com, t7z.cupid.iqiyi.com, mobile.api.hunantv.com, boxjs.com, boxjs.net, sub.store, script.hub, -*.abchina.com, -*.abchina.com.cn, -*.boc.cn, -*.psbc.com, -*.bankcomm.cn, -*.cmbc.com.cn, -*.spdb.com.cn, -*.spdbccc.com.cn, -*.cebbank.com, -*.ecitic.com, -*.citicbank.com, -*.pingan.com.cn, -*.hxb.com.cn, -*.cibfintech.com, -*.bankofbeijing.com.cn, -*.jsbchina.cn, -*.jlbank.com.cn, -*.grcbank.com, -*.aibank.com, -*.z-bank.com, -cgbank.oss-cn-shenzhen.aliyuncs.com, -*.tenpay.com, -*.gov.cn, -*.ccb.com, -*.95516.com, -*.bankcomm.com, -*.pingan.com, -*.10010.cn, -*.10010.com, -*.10086.cn, -*.10jqka.com.cn, -*.115.com, -*.115cdn.com, -*.189.cn, -*.51credit.com, -*.95504.net, -*.95508.com, -*.95598pay.com, -*.aia.com.cn, -*.airchina.com, -*.airchina.com.cn, -*.alipan.com, -*.aliyundrive.com, -*.antgroup.com, -*.apple.com, -*.apple.com.akadns.net, -*.bestpay.com.cn, -*.binance.com, -*.binance.info, -*.bitget.com, -*.bnbstatic.com, -*.bocd.com.cn, -*.bosc.cn, -*.bybit.com, -*.cbhb.com.cn, -*.ceair.com, -*.cgbchina.com.cn, -*.cgws.com, -*.chinaeastair.com, -*.chinalife.com.cn, -*.chinamobile.com, -*.chinatelecom.com.cn, -*.chinaunicom.com, -*.cib.com.cn, -*.cicc.com, -*.citics.com, -*.cmschina.com, -*.coinbase.com, -*.cpic.com.cn, -*.cqcbank.com, -*.csair.com, -*.csc108.com, -*.ctfile.com, -*.czbank.com, -*.duxiaoman.com, -*.e-chinalife.com, -*.eastmoney.com, -*.ebscn.com, -*.epicc.com.cn, -*.essencesecurities.com, -*.foundersc.com, -*.futuhk.com, -*.futunn.com, -*.gate.io, -*.gf.com.cn, -*.go189.cn, -*.gtja.com, -*.guosen.com.cn, -*.helipay.com, -*.hfbank.com.cn, -*.hnair.com, -*.hsbank.com.cn, -*.htsc.com.cn, -*.htx.com, -*.ibkr.com, -*.interactivebrokers.com, -*.itiger.com, -*.jdpay.com, -*.jr.jd.com, -*.jr.mi.com, -*.jrj.com, -*.jrj.com.cn, -*.kraken.com, -*.kucoin.com, -*.lakala.com, -*.mcloud.139.com, -*.metamask.io, -*.nbcb.com.cn, -*.newchinalife.com, -*.njcb.com.cn, -*.okx.com, -*.orientsec.com.cn, -*.pan.baidu.com, -*.pay.weixin.qq.com, -*.phantom.app, -*.picc.com.cn, -*.quark.cn, -*.shenzhentong.com, -*.sichuanair.com, -*.sinosig.com, -*.srcb.com, -*.swhysc.com, -*.taikang.com, -*.tenpay.com.cn, -*.thsi.cn, -*.tigerbrokers.com, -*.ts.net, -*.u51.com, -*.umetrip.com, -*.variflight.com, -*.wostore.cn, -*.xiamenair.com, -*.xueqiu.com, -*.ysepay.com, -*.zhongan.com, -119.29.29.*, -account.amap.com, -api-account.soulapp.cn, -api-pay.soulapp.cn, -cloud.189.cn, -img.t.sinajs.cn, -pan.baidu.com, -pan.quark.cn, -pay.amap.com, -pcs.baidu.com, -security.wechat.com, -sso.ifanr.com, -audiobookpay.kuwo.cn, -musicpay.kuwo.cn, -tvax1.sinaimg.cn, -tvax2.sinaimg.cn, -tvax3.sinaimg.cn, -tvax4.sinaimg.cn, -wallet.amap.com, -weixin110.qq.com, -ww1.sinaimg.cn, -ww2.sinaimg.cn, -ww3.sinaimg.cn, -ww4.sinaimg.cn
 
 ca-p12 = 
 ca-passphrase = 

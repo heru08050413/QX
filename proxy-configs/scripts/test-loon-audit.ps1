@@ -150,14 +150,17 @@ function Check-Config([string]$Source) {
         }
     }
     $ytPlugins = @($s['Plugin'] | Where-Object { $_ -match '(?i)youtube' })
-    Assert ($ytPlugins.Count -eq 1 -and $ytPlugins[0] -eq "$maasea, policy=油管视频, enabled=true") 'YouTube plugin missing, duplicated or changed'
+    Assert ($ytPlugins.Count -eq 0) 'Surge YouTube.Enhance.sgmodule must not be loaded in Loon [Plugin] (causes 3 unparseable script errors)'
+    $ytScripts = @($s['Script'] | Where-Object { $_ -match '65075cdb388fc5e3094afd7e7314c67b243f3525/Script/Youtube/youtube\.(response|request)\.js' })
+    Assert ($ytScripts.Count -eq 3) "Expected 3 pinned Loon-native YouTube scripts, got $($ytScripts.Count)"
+    Assert ('https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/Soul.list, policy=代理节点, tag=Soul@奶思, enabled=true' -in $s['Remote Rule']) 'Soul@奶思 should route via 代理节点 instead of potentially empty 台湾节点'
     $hosts = (($s['Mitm'] | Where-Object { $_ -like 'hostname = *' }) -replace '^hostname = ','') -split ',\s*'
     $excludes = @($hosts | Where-Object { $_.StartsWith('-') })
     Assert ($excludes.Count -ge 185) "Expected >= 185 MITM exclusions, got $($excludes.Count)"
-    foreach ($hostName in $safeMitm + $apiMitm + @('youtubei.googleapis.com')) { Assert ($hostName -in $hosts) "Missing MITM entry: $hostName" }
+    foreach ($hostName in $safeMitm + $apiMitm + @('youtubei.googleapis.com', '*.googlevideo.com')) { Assert ($hostName -in $hosts) "Missing MITM entry: $hostName" }
     foreach ($hostName in $oldMitm) { Assert ($hostName -notin $hosts) "Broad/stale MITM entry: $hostName" }
     Assert ('skip-server-cert-verify = false' -in $s['Mitm']) 'MITM TLS verification weakened'
-    foreach ($line in $s['Remote Proxy']) { Assert ($line.Contains('skip-cert-verify=false') -and $line.Contains('block-quic=true') -and $line.Contains('__REDACTED__')) 'Subscription security changed' }
+    foreach ($line in $s['Remote Proxy']) { Assert ($line.Contains('skip-cert-verify=false') -and $line.Contains('block-quic=true') -and $line.Contains('__REDACTED__') -and $line.Contains('enabled=false')) 'Subscription security or placeholder enabled flag changed' }
     Assert ('disconnect-on-policy-change = false' -in $s['General']) 'Global disconnect enabled'
     Assert ('udp-fallback-mode = REJECT' -in $s['General']) 'UDP direct leakage enabled'
 }
