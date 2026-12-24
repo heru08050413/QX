@@ -73,7 +73,7 @@ function Check-Config([string]$Source) {
     foreach ($name in $probing) {
         Assert (('interval = 600' -in $groups[$name]) -and ('tolerance = 100' -in $groups[$name])) "Probe group must use 600s/100ms: $name"
     }
-    Assert ('doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query, https://223.6.6.6/dns-query, https://120.53.53.53/dns-query' -in $s['General']) 'doh-server must use pure IP encrypted DoH'
+    Assert ('doh-server = https://223.5.5.5/dns-query, https://223.6.6.6/dns-query' -in $s['General']) 'doh-server must use pure IP encrypted AliDNS DoH'
     Assert ($groups['油管视频'][1] -eq '美国节点') 'Wrong YouTube default'
     Assert ($groups['谷歌服务'][1] -eq '自动选择') 'Google default coupled to YouTube'
     Assert (-not ($groups['油管视频'] -contains '谷歌服务')) 'YouTube group must not offer the Google group'
@@ -170,7 +170,7 @@ $mutations = [ordered]@{
     httpdns = @("$httpdns, enabled=false", "$httpdns, enabled=true")
     probe = @('香港节点 = url-test,HK_Filter,url = https://www.gstatic.com', '香港节点 = url-test,HK_Filter,url = http://cp.cloudflare.com')
     interval = @('HK_Filter,url = https://www.gstatic.com/generate_204,interval = 600', 'HK_Filter,url = https://www.gstatic.com/generate_204,interval = 30')
-    dohDomain = @('doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query, https://223.6.6.6/dns-query, https://120.53.53.53/dns-query', 'doh-server = https://dns.alidns.com/dns-query')
+    dohDomain = @('doh-server = https://223.5.5.5/dns-query, https://223.6.6.6/dns-query', 'doh-server = https://dns.alidns.com/dns-query')
     httpdnsRule = @('/BlockHttpDNS/BlockHttpDNS.list, policy=REJECT, tag=BlockHttpDNS@bm7, enabled=true', '/BlockHttpDNS/BlockHttpDNS.list, policy=REJECT, tag=BlockHttpDNS@bm7, enabled=false')
     dohTunnel = @('IP-CIDR,1.1.1.1/32,代理节点,no-resolve', 'IP-CIDR,1.1.1.1/32,DIRECT,no-resolve')
     geminiHome = @('Gemini = select,家宽节点,美国节点,', 'Gemini = select,美国节点,')

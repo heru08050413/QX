@@ -196,8 +196,8 @@ bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,1
 
 # > DNS 架构 (v2.4.0 升级: 纯 IP 加密 DoH/DoQ 并发 + Fake-IP 远端解析零泄露)
 # Loon 原生启用 Fake-IP: 走代理的海外域名在本地仅分配合成 IP, 真实域名密文发送至远端节点解析(国内 DNS 零感知);
-# 主 DoH 改用纯 IP 加密双供应商(阿里 + 腾讯), 免除域名自举所需的明文 UDP:53 查询, 配合 DoQ 多路加密并发。
-doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query, https://223.6.6.6/dns-query, https://120.53.53.53/dns-query
+# 主 DoH 采用纯 IP 加密阿里双线(真机实测腾讯 1.12.12.12 / 120.53.53.53 并发查询持续返回 429 Too Many Requests), 免除域名自举所需的明文 UDP:53 查询, 配合 DoQ 多路加密并发。
+doh-server = https://223.5.5.5/dns-query, https://223.6.6.6/dns-query
 
 # V26.00 [加固] 新增 DoQ (DNS over QUIC) 并发冗余
 #   核实 Loon 官方 DNS 文档: 无 dot-server 键, 加密 DNS 支持 doh/doq/doh3.
@@ -518,6 +518,26 @@ DOMAIN,ads-video-qc.xhscdn.com,REJECT
 DOMAIN,t-ads.xiaohongshu.com,REJECT
 DOMAIN,appcloud.zhihu.com,REJECT
 DOMAIN,appcloud2.in.zhihu.com,REJECT
+
+# 航旅纵横纯开屏/弹窗/上报域 (保留 -*.umetrip.com 不解密敏感行程, 纯域名层秒杀)
+DOMAIN,umestartup.umetrip.com,REJECT
+DOMAIN,startup.umetrip.com,REJECT
+DOMAIN,discardrp.umetrip.com,REJECT
+DOMAIN,opactivity.umetrip.com,REJECT
+DOMAIN,analytics.umetrip.com,REJECT
+DOMAIN,bda.umetrip.com,REJECT
+DOMAIN,sensors.umetrip.com.cn,REJECT
+
+# 京东纯广告/上报域 + 阿里/快手漏网广告 SDK (不动 api.m.jd.com / 360buyimg / jdpay)
+DOMAIN-SUFFIX,dsp-x.jd.com,REJECT
+DOMAIN-SUFFIX,bdsp-x.jd.com,REJECT
+DOMAIN,janapi.jd.com,REJECT
+DOMAIN,orbit.jd.com,REJECT
+DOMAIN,mllog.jd.com,REJECT
+DOMAIN,perf.m.jd.com,REJECT
+DOMAIN,anti-sdk-report.m.jd.com,REJECT
+DOMAIN,adashx.m.taobao.com,REJECT
+DOMAIN,open.kuaishouzt.com,REJECT
 DOMAIN,crash2.zhihu.com,REJECT
 DOMAIN,mqtt.zhihu.com,REJECT
 DOMAIN,sugar.zhihu.com,REJECT
@@ -808,6 +828,9 @@ https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/GeoIP_CN.list, policy=
 ^https?:\/\/boot(?:realtime|preload)\.uve\.weibo\.com\/v\d+\/ad\/ mock-response-body data-type=text data="{\"cached_ad\":{\"ads\":[]},\"ads\":[],\"ad\":[],\"show_push_splash_ad\":false}" status-code=200 header="Content-Type:application/json;charset=utf-8"
 ^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php) reject
 ^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:push\/active|client\/addlog_batch|logservice\/service) reject
+
+# 京东开屏接口 0ms 返回合法空 JSON (替代 reject_img 避免客户端解析失败回退本地缓存开屏)
+^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=start\b mock-response-body data-type=text data="{\"code\":\"0\",\"images\":[],\"showTimes\":0,\"countdown\":0}" status-code=200 header="Content-Type:application/json;charset=utf-8"
 
 
 # =====================================================================
