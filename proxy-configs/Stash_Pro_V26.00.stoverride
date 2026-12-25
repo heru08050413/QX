@@ -563,6 +563,17 @@ rules: #!replace
   - DOMAIN,t-ads.xiaohongshu.com,广告过滤
   - DOMAIN,appcloud.zhihu.com,广告过滤
   - DOMAIN,appcloud2.in.zhihu.com,广告过滤
+  # 抖音短剧 / 字节系纯广告与广告上报域（Stash MCP 真机实测验证：拦截 ads5-normal-*.zijieapi.com 等专用广告域，不影响 api5-normal 正剧接口与 douyinvod 视频流）
+  - DOMAIN-KEYWORD,ads5-normal,广告过滤
+  - DOMAIN-KEYWORD,ads3-normal,广告过滤
+  - DOMAIN-KEYWORD,ads-normal,广告过滤
+  - DOMAIN-SUFFIX,ad.zijieapi.com,广告过滤
+  - DOMAIN-SUFFIX,ads.zijieapi.com,广告过滤
+  - DOMAIN-SUFFIX,ad.snssdk.com,广告过滤
+  - DOMAIN-SUFFIX,ads.snssdk.com,广告过滤
+  - DOMAIN-SUFFIX,ad.amemv.com,广告过滤
+  - DOMAIN-SUFFIX,ads.amemv.com,广告过滤
+  - DOMAIN-SUFFIX,logbk.amemv.com,广告过滤
   - DOMAIN,crash2.zhihu.com,广告过滤
   - DOMAIN,mqtt.zhihu.com,广告过滤
   - DOMAIN,sugar.zhihu.com,广告过滤
