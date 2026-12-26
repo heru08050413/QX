@@ -648,6 +648,8 @@ rules:
   - AND,((DOMAIN,guide-acs.m.taobao.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,acs.m.goofish.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,api.m.jd.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,sns.umetrip.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,oss.umetrip.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,m5.amap.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,amap-aos-info-nogw.amap.com),(NETWORK,UDP),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,api.pinduoduo.com),(NETWORK,UDP),(DST-PORT,443)),REJECT

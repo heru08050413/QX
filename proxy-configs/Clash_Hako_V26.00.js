@@ -175,6 +175,7 @@ function main(config) {
     "bootrealtime.uve.weibo.com", "bootpreload.uve.weibo.com",
     "api.zhihu.com", "www.zhihu.com", "zhuanlan.zhihu.com", "edith.xiaohongshu.com", "www.xiaohongshu.com",
     "acs.m.taobao.com", "guide-acs.m.taobao.com", "acs.m.goofish.com", "api.m.jd.com",
+    "sns.umetrip.com", "oss.umetrip.com",
     "m5.amap.com", "amap-aos-info-nogw.amap.com", "api.pinduoduo.com", "api.yangkeduo.com",
     "app.bilibili.com", "app.biliapi.net", "mp.weixin.qq.com", "dict.youdao.com"].forEach(function (d) {
     rules.push("AND,((DOMAIN," + d + "),(NETWORK,UDP),(DST-PORT,443)),REJECT");
