@@ -538,6 +538,18 @@ DOMAIN,perf.m.jd.com,REJECT
 DOMAIN,anti-sdk-report.m.jd.com,REJECT
 DOMAIN,adashx.m.taobao.com,REJECT
 DOMAIN,open.kuaishouzt.com,REJECT
+
+# 抖音短剧 / 字节系纯广告与广告上报域 (Stash MCP 真机实测: 拦截 ads5-normal 等专用广告域, 不动 api5-normal 正剧与 douyinvod 视频流)
+DOMAIN-KEYWORD,ads5-normal,REJECT
+DOMAIN-KEYWORD,ads3-normal,REJECT
+DOMAIN-KEYWORD,ads-normal,REJECT
+DOMAIN-SUFFIX,ad.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ad.snssdk.com,REJECT
+DOMAIN-SUFFIX,ads.snssdk.com,REJECT
+DOMAIN-SUFFIX,ad.amemv.com,REJECT
+DOMAIN-SUFFIX,ads.amemv.com,REJECT
+DOMAIN-SUFFIX,logbk.amemv.com,REJECT
 DOMAIN,crash2.zhihu.com,REJECT
 DOMAIN,mqtt.zhihu.com,REJECT
 DOMAIN,sugar.zhihu.com,REJECT
