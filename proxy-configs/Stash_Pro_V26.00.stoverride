@@ -444,6 +444,8 @@ rules: #!replace
   - AND,((DOMAIN,app2.autoimg.cn),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,rp.hpplay.cn),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,xyst.yuanfudao.com),(NETWORK,udp),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,sns.umetrip.com),(NETWORK,udp),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,oss.umetrip.com),(NETWORK,udp),(DST-PORT,443)),REJECT
 
   # 3. 国内关键连通性保护区（严格排在 Ads 之前，防止微信/微博/知乎/运营商一键登录转圈）
   - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
@@ -563,6 +565,24 @@ rules: #!replace
   - DOMAIN,t-ads.xiaohongshu.com,广告过滤
   - DOMAIN,appcloud.zhihu.com,广告过滤
   - DOMAIN,appcloud2.in.zhihu.com,广告过滤
+  # 航旅纵横纯开屏/弹窗/上报域（仅解密 sns/oss，其余敏感行程域完全不进 MITM）
+  - DOMAIN,umestartup.umetrip.com,广告过滤
+  - DOMAIN,startup.umetrip.com,广告过滤
+  - DOMAIN,discardrp.umetrip.com,广告过滤
+  - DOMAIN,opactivity.umetrip.com,广告过滤
+  - DOMAIN,analytics.umetrip.com,广告过滤
+  - DOMAIN,bda.umetrip.com,广告过滤
+  - DOMAIN,sensors.umetrip.com.cn,广告过滤
+  # 京东纯广告/上报域 + 阿里/快手漏网广告 SDK（不动 api.m.jd.com / 360buyimg / jdpay）
+  - DOMAIN-SUFFIX,dsp-x.jd.com,广告过滤
+  - DOMAIN-SUFFIX,bdsp-x.jd.com,广告过滤
+  - DOMAIN,janapi.jd.com,广告过滤
+  - DOMAIN,orbit.jd.com,广告过滤
+  - DOMAIN,mllog.jd.com,广告过滤
+  - DOMAIN,perf.m.jd.com,广告过滤
+  - DOMAIN,anti-sdk-report.m.jd.com,广告过滤
+  - DOMAIN,adashx.m.taobao.com,广告过滤
+  - DOMAIN,open.kuaishouzt.com,广告过滤
   # 抖音短剧 / 字节系纯广告与广告上报域（Stash MCP 真机实测验证：拦截 ads5-normal-*.zijieapi.com 等专用广告域，不影响 api5-normal 正剧接口与 douyinvod 视频流）
   - DOMAIN-KEYWORD,ads5-normal,广告过滤
   - DOMAIN-KEYWORD,ads3-normal,广告过滤
@@ -771,6 +791,9 @@ http:
     - poplayer.template.alibaba.com
     # 京东（仅 functionId=start 开屏接口）
     - api.m.jd.com
+    # 航旅纵横（仅 sns rpid=1000019 开屏接口与 oss 广告素材；不解密 flightstatus/mall/im/umehome）
+    - sns.umetrip.com
+    - oss.umetrip.com
     # 闲鱼
     - acs.m.goofish.com
     # 拼多多
@@ -804,6 +827,9 @@ http:
     # 京东
     - >-
       ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=getWidgetV1052 - reject
+    # 航旅纵横开屏素材
+    - >-
+      ^https?:\/\/oss\.umetrip\.com\/fs\/advert\/ - reject
     # 淘宝
     - >-
       ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba\.advertisementservice\.getadv - reject-dict
@@ -969,6 +995,12 @@ http:
       headers:
         Content-Type: application/json;charset=utf-8
       text: '{"cached_ad":{"ads":[]},"ads":[],"ad":[],"show_push_splash_ad":false}'
+    # 京东开屏接口 0ms 返回合法空 JSON（避免客户端解析失败回退本地缓存开屏）
+    - match: '^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=start\b'
+      status-code: 200
+      headers:
+        Content-Type: application/json;charset=utf-8
+      text: '{"code":"0","images":[],"showTimes":0,"countdown":0}'
 
   script:
     # ---- 1. 国内 App 开屏与信息流净化（内嵌 payload，零外部脚本下载）----
@@ -1026,6 +1058,11 @@ http:
       require-body: true
       max-size: 2097152
       timeout: 3
+    - name: umetrip-splash
+      match: '^https?:\/\/(?:sns|home|umehome)\.umetrip\.com\/gateway\/api\/umetrip\/native$'
+      type: request
+      require-body: false
+      timeout: 2
 
     # ---- 2. YouTube 去广告 / 画中画 / 隐藏上传按钮（Maasea 锁定提交；实验性，含第三方 Worker 转发依赖）----
     # 若真机播放异常，可临时注释下面 3 条 yt-* hook 与上方 YouTube 2 个 mitm 域排查，不影响主分流与开屏去广告。
@@ -1054,6 +1091,20 @@ http:
       timeout: 10
 
 script-providers:
+  umetrip-splash:
+    # 航旅纵横开屏 0ms 精准拦截（仅拦截 header rpid=1000019 开屏页，其余业务原样放行）
+    payload: |
+      (() => {
+        try {
+          const h = ($request && $request.headers) || {};
+          const rpid = String(h.rpid || h.Rpid || h.RPID || "").trim();
+          if (rpid === "1000019") {
+            $done({ response: { status: 404, headers: { "Content-Type": "text/plain" }, body: "" } });
+            return;
+          }
+        } catch (e) {}
+        $done({});
+      })();
   stash-pro-ads:
     # 内嵌轻量脚本：零外部下载、不读取订阅/Cookie/存储、不发外部请求；未知或异常包原样放行。
     payload: |

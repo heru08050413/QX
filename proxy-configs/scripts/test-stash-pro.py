@@ -258,11 +258,11 @@ def validate(c, is_merged=False):
         for kw in FORBIDDEN_MITM_KEYWORDS:
             assert kw not in h, f'sensitive keyword {kw!r} in MITM host {host}'
 
-    assert len(http['url-rewrite']) == 69
-    assert len(http['mock']) == 4
+    assert len(http['url-rewrite']) == 70
+    assert len(http['mock']) == 5
     for mk in http['mock']:
         re.compile(mk['match'])
-        assert mk['status-code'] == 200 and 'ads' in mk['text']
+        assert mk['status-code'] == 200 and ('ads' in mk['text'] or 'showTimes' in mk['text'])
     assert c.get('log-level') == 'warning'
     for rw in http['url-rewrite']:
         pat, _, _ = rw.rsplit(' ', 2)
@@ -270,9 +270,13 @@ def validate(c, is_merged=False):
 
     for hook in http['script']:
         assert hook['name'] in c['script-providers']
-        assert hook['require-body'] is True
-        assert 0 < hook['max-size'] <= 5242880
-        assert 0 < hook['timeout'] <= 10
+        if hook['name'] == 'umetrip-splash':
+            assert hook['type'] == 'request'
+            assert 0 < hook['timeout'] <= 10
+        else:
+            assert hook['require-body'] is True
+            assert 0 < hook['max-size'] <= 5242880
+            assert 0 < hook['timeout'] <= 10
         re.compile(hook['match'])
         if hook['name'].startswith('yt-'):
             assert hook['binary-mode'] is True
