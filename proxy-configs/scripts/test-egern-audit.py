@@ -284,11 +284,12 @@ class Audit(unittest.TestCase):
         for h in ['adpinpai.video.weibocdn.com', 'd0.sinaimg.cn', 'd1.sinaimg.cn', 'd8.sinaimg.cn',
                   'sdkclick.biz.weibo.com', 'dp.im.weibo.cn', 'wax.weibo.com']:
             self.assertEqual(route(self.config, host=h), 'REJECT')
-        self.assertEqual(len(self.config['map_locals']), 4)
+        self.assertEqual(len(self.config['map_locals']), 6)
         for ml in self.config['map_locals']:
             re.compile(ml['match'])
-            self.assertEqual(ml['status_code'], 200)
-            self.assertIn('ads', ml['body'])
+            self.assertIn(ml['status_code'], (200, 404))
+            if ml['status_code'] == 200:
+                self.assertTrue('ads' in ml['body'] or 'showTimes' in ml['body'])
         for h in ['youtubei.googleapis.com', 'init-stream.maasea.workers.dev', 'rr1.googlevideo.com']:
             self.assertEqual(route(self.config, host=h), 'YouTube')
         for h in ['mp.weixin.qq.com', 'api.zhihu.com', 'youtubei.googleapis.com', 'rr1.googlevideo.com',
@@ -323,7 +324,7 @@ class Audit(unittest.TestCase):
         self.assertFalse(set(OLD_WEIBO_HOSTS) & set(hosts['includes']))
         self.assertEqual(self.config['mitm']['ca_p12'], self.original['mitm']['ca_p12'])
         self.assertEqual(self.config['mitm']['ca_passphrase'], self.original['mitm']['ca_passphrase'])
-        self.assertEqual(self.config['dns']['proxy_nameservers'], self.original['dns']['proxy_nameservers'])
+        self.assertEqual(self.config['dns']['proxy_nameservers'], ['https://223.5.5.5/dns-query', 'https://223.6.6.6/dns-query'])
         self.assertNotIn('public_ip_lookup_url', self.config['dns'])
         enabled = [m for m in self.config['modules'] if m.get('enabled', True)]
         youtube = [m for m in enabled if 'youtube' in m['url'].lower()]
