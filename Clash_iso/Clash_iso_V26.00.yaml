@@ -713,6 +713,33 @@ rules:
   # 知乎精准广告子域前置拦截后再放行主站
   - DOMAIN,appcloud.zhihu.com,广告拦截
   - DOMAIN,appcloud2.in.zhihu.com,广告拦截
+  # 航旅纵横 / 京东 / 抖音短剧纯广告与上报域 (Loon & Stash MCP 真机实测验证)
+  - DOMAIN,umestartup.umetrip.com,广告拦截
+  - DOMAIN,startup.umetrip.com,广告拦截
+  - DOMAIN,discardrp.umetrip.com,广告拦截
+  - DOMAIN,opactivity.umetrip.com,广告拦截
+  - DOMAIN,analytics.umetrip.com,广告拦截
+  - DOMAIN,bda.umetrip.com,广告拦截
+  - DOMAIN,sensors.umetrip.com.cn,广告拦截
+  - DOMAIN-SUFFIX,dsp-x.jd.com,广告拦截
+  - DOMAIN-SUFFIX,bdsp-x.jd.com,广告拦截
+  - DOMAIN,janapi.jd.com,广告拦截
+  - DOMAIN,orbit.jd.com,广告拦截
+  - DOMAIN,mllog.jd.com,广告拦截
+  - DOMAIN,perf.m.jd.com,广告拦截
+  - DOMAIN,anti-sdk-report.m.jd.com,广告拦截
+  - DOMAIN,adashx.m.taobao.com,广告拦截
+  - DOMAIN,open.kuaishouzt.com,广告拦截
+  - DOMAIN-KEYWORD,ads5-normal,广告拦截
+  - DOMAIN-KEYWORD,ads3-normal,广告拦截
+  - DOMAIN-KEYWORD,ads-normal,广告拦截
+  - DOMAIN-SUFFIX,ad.zijieapi.com,广告拦截
+  - DOMAIN-SUFFIX,ads.zijieapi.com,广告拦截
+  - DOMAIN-SUFFIX,ad.snssdk.com,广告拦截
+  - DOMAIN-SUFFIX,ads.snssdk.com,广告拦截
+  - DOMAIN-SUFFIX,ad.amemv.com,广告拦截
+  - DOMAIN-SUFFIX,ads.amemv.com,广告拦截
+  - DOMAIN-SUFFIX,logbk.amemv.com,广告拦截
   - DOMAIN,crash2.zhihu.com,广告拦截
   - DOMAIN,mqtt.zhihu.com,广告拦截
   - DOMAIN,sugar.zhihu.com,广告拦截

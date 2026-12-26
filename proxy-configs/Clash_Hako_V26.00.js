@@ -183,14 +183,21 @@ function main(config) {
   ["ad.weixin.qq.com", "dns.weibo.cn", "fastimage.uve.weibo.com", "adimg.uve.weibo.com", "adimg.vue.weibo.com",
     "kadmimage.biz.weibo.com", "preload-impression.uve.weibo.com", "click.uve.weibo.com", "datacollection.uve.weibo.com",
     "adpinpai.video.weibocdn.com", "appcloud.zhihu.com", "appcloud2.in.zhihu.com",
-    "crash2.zhihu.com", "mqtt.zhihu.com", "sugar.zhihu.com"].forEach(function (d) { rules.push("DOMAIN," + d + "," + ADS); });
+    "crash2.zhihu.com", "mqtt.zhihu.com", "sugar.zhihu.com",
+    "umestartup.umetrip.com", "startup.umetrip.com", "discardrp.umetrip.com", "opactivity.umetrip.com",
+    "analytics.umetrip.com", "bda.umetrip.com", "sensors.umetrip.com.cn",
+    "janapi.jd.com", "orbit.jd.com", "mllog.jd.com", "perf.m.jd.com", "anti-sdk-report.m.jd.com",
+    "adashx.m.taobao.com", "open.kuaishouzt.com"].forEach(function (d) { rules.push("DOMAIN," + d + "," + ADS); });
   // Connectivity protection is deliberately narrower than all of qq.com/tencent.com.
   ["sdkapp.uve.weibo.com", "wbapp.uve.weibo.com", "sdkapp.mob.uve.weibo.com", "wbapp.mob.uve.weibo.com",
     "bootrealtime.uve.weibo.com", "bootpreload.uve.weibo.com"].forEach(function (d) { rules.push("DOMAIN," + d + ",DIRECT"); });
   ["d0.sinaimg.cn", "d1.sinaimg.cn", "d2.sinaimg.cn", "d3.sinaimg.cn", "d6.sinaimg.cn", "d7.sinaimg.cn", "d8.sinaimg.cn",
     "uve.weibo.com", "biz.weibo.com", "biz.weibo.com.cn", "ad.weibo.com", "wax.weibo.com", "wax.weibo.com.cn",
     "alitui.weibo.com", "alitui.weibo.com.cn", "dp.im.weibo.cn", "dsp.edm.weibo.cn", "zymo.mps.weibo.com",
-    "weibomingzi.com"].forEach(function (d) { domain(d, ADS); });
+    "weibomingzi.com", "dsp-x.jd.com", "bdsp-x.jd.com",
+    "ad.zijieapi.com", "ads.zijieapi.com", "ad.snssdk.com", "ads.snssdk.com",
+    "ad.amemv.com", "ads.amemv.com", "logbk.amemv.com"].forEach(function (d) { domain(d, ADS); });
+  ["ads5-normal", "ads3-normal", "ads-normal"].forEach(function (kw) { rules.push("DOMAIN-KEYWORD," + kw + "," + ADS); });
   ["weixin.qq.com", "weixin.com", "wechat.com", "qq.com.cn", "teg.tencent-cloud.net", "wx.qq.com", "weixinbridge.com",
     "qpic.cn", "qlogo.cn", "weibo.cn", "weibo.com.cn", "weibo.com", "sinaimg.cn", "weibocdn.com",
     "zhihu.com", "zhimg.com", "push.apple.com", "cmpassport.com", "id6.me", "10099.com.cn"].forEach(function (d) { domain(d, "DIRECT"); });

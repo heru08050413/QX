@@ -101,17 +101,14 @@ class MitmExclusionTests(unittest.TestCase):
         ):
             self.assertIn(spot, canonical, f"Missing canonical exclusion {spot}")
 
-        # User-approved scoped Umetrip MITM on Loon (only sns/oss decrypted for rpid=1000019 splash kill;
-        # flightstatus/mall/im/umehome remain explicitly excluded).
-        scoped_exemptions = {"Loon": {"*.umetrip.com"}}
         for name, ex in all_ex.items():
             if name == "Shadowrocket":
                 continue
-            missing = canonical - ex - scoped_exemptions.get(name, set())
+            missing = canonical - ex
             self.assertEqual(missing, set(), f"{name} missing Shadowrocket MITM exclusions: {sorted(missing)}")
-            if name == "Loon":
-                for sub in ("flightstatus.umetrip.com", "mall.umetrip.com", "im.umetrip.com", "umehome.umetrip.com"):
-                    self.assertIn(sub, ex, f"Loon must still exclude sensitive Umetrip host {sub}")
+        for name, ex in all_ex.items():
+            for sub in ("flightstatus.umetrip.com", "mall.umetrip.com", "im.umetrip.com", "umehome.umetrip.com"):
+                self.assertIn(sub, ex, f"{name} must exclude sensitive Umetrip host {sub}")
 
 
 def check_online() -> None:
