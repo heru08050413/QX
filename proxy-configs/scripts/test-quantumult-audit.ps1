@@ -143,7 +143,7 @@ function Check([string]$Text) {
         Assert ($value -in $s['general']) "Invalid general field: $value"
     }
     Assert ('skip_validating_cert = false' -in $s['mitm']) 'TLS validation weakened'
-    Assert ($s['rewrite_local'].Count -eq 5 -and (@($s['rewrite_local'] | Where-Object { $_ -notmatch ' url reject(-dict)?$' }).Count -eq 0)) 'Only audited static Weibo reject/reject-dict rewrites allowed in rewrite_local'
+    Assert ($s['rewrite_local'].Count -eq 8 -and (@($s['rewrite_local'] | Where-Object { $_ -notmatch ' url (reject(-dict)?|script-request-header https://raw\.githubusercontent\.com/heru08050413/QX/[0-9a-f]{40}/proxy-configs/scripts/umetrip-ad\.js)$' }).Count -eq 0)) 'Only audited static reject/reject-dict rewrites and pinned umetrip-ad.js allowed in rewrite_local'
     Assert ('final, 兜底策略' -eq $rules[-1]) 'Final changed'
     Assert (@($s['task_local'] | Where-Object { $_ -notmatch '^event-interaction ' -and $_ -notmatch 'enabled=false$' }).Count -eq 0) 'Scheduled task unexpectedly enabled'
 }

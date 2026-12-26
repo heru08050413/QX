@@ -277,6 +277,33 @@ host, ads-video-qc.xhscdn.com, reject
 host, t-ads.xiaohongshu.com, reject
 host, appcloud.zhihu.com, reject
 host, appcloud2.in.zhihu.com, reject
+# 航旅纵横 / 京东 / 抖音短剧纯广告与上报域 (Loon & Stash MCP 真机实测验证)
+host, umestartup.umetrip.com, reject
+host, startup.umetrip.com, reject
+host, discardrp.umetrip.com, reject
+host, opactivity.umetrip.com, reject
+host, analytics.umetrip.com, reject
+host, bda.umetrip.com, reject
+host, sensors.umetrip.com.cn, reject
+host-suffix, dsp-x.jd.com, reject
+host-suffix, bdsp-x.jd.com, reject
+host, janapi.jd.com, reject
+host, orbit.jd.com, reject
+host, mllog.jd.com, reject
+host, perf.m.jd.com, reject
+host, anti-sdk-report.m.jd.com, reject
+host, adashx.m.taobao.com, reject
+host, open.kuaishouzt.com, reject
+host-keyword, ads5-normal, reject
+host-keyword, ads3-normal, reject
+host-keyword, ads-normal, reject
+host-suffix, ad.zijieapi.com, reject
+host-suffix, ads.zijieapi.com, reject
+host-suffix, ad.snssdk.com, reject
+host-suffix, ads.snssdk.com, reject
+host-suffix, ad.amemv.com, reject
+host-suffix, ads.amemv.com, reject
+host-suffix, logbk.amemv.com, reject
 host, crash2.zhihu.com, reject
 host, mqtt.zhihu.com, reject
 host, sugar.zhihu.com, reject
@@ -494,6 +521,10 @@ https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/release/rule/Quan
 ^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)|ad\/(?:preload|realtime|weibointl)) url reject-dict
 ^https?:\/\/boot(?:realtime|preload)\.uve\.weibo\.com\/v\d+\/ad\/ url reject-dict
 ^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:push\/active|client\/addlog_batch|logservice\/service) url reject
+# 京东开屏合法空 JSON + 航旅纵横开屏素材与 rpid=1000019 精准拦截
+^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=start\b url reject-dict
+^https?:\/\/oss\.umetrip\.com\/fs\/advert\/ url reject
+^https?:\/\/(?:sns|home|umehome)\.umetrip\.com\/gateway\/api\/umetrip\/native$ url script-request-header https://raw.githubusercontent.com/heru08050413/QX/5f1c7f4d6ee4a736956249b73b27aafc2fcd273f/proxy-configs/scripts/umetrip-ad.js
 
 
 # =====================================
@@ -557,7 +588,7 @@ event-interaction https://raw.githubusercontent.com/KOP-XIAO/QuantumultX/master/
 # =====================================
 [mitm]
 # V26.00 [一致性] 补 -security.weibo.cn / -account.zhihu.com, 对齐四套基线
-hostname = -www.google.com, -passport.weibo.cn, -login.sina.com.cn, -security.weibo.cn, -pay.weibo.cn, -account.bilibili.com, -passport.bilibili.com, -pay.bilibili.com, -account.zhihu.com, -*.alipay.com, -*.unionpay.com, -*.cmbchina.com, -*.icbc.com.cn, -*.icloud.com, -*.10010.cn, -*.10010.com, -*.10086.cn, -*.10jqka.com.cn, -*.115.com, -*.115cdn.com, -*.12306.cn, -*.189.cn, -*.51credit.com, -*.95504.net, -*.95508.com, -*.95516.com, -*.95598pay.com, -*.abchina.com, -*.abchina.com.cn, -*.aia.com.cn, -*.aibank.com, -*.airchina.com, -*.airchina.com.cn, -*.alipan.com, -*.alipay.com.cn, -*.aliyundrive.com, -*.antgroup.com, -*.apple.com, -*.apple.com.akadns.net, -*.bankcomm.cn, -*.bankcomm.com, -*.bankofbeijing.com.cn, -*.bestpay.com.cn, -*.binance.com, -*.binance.info, -*.bitget.com, -*.bnbstatic.com, -*.boc.cn, -*.bocd.com.cn, -*.bosc.cn, -*.bybit.com, -*.cbhb.com.cn, -*.ccb.com, -*.ceair.com, -*.cebbank.com, -*.cgbchina.com.cn, -*.cgws.com, -*.chinaeastair.com, -*.chinalife.com.cn, -*.chinamobile.com, -*.chinatelecom.com.cn, -*.chinaunicom.com, -*.cib.com.cn, -*.cibfintech.com, -*.cicc.com, -*.citicbank.com, -*.citics.com, -*.cmbc.com.cn, -*.cmschina.com, -*.coinbase.com, -*.cpic.com.cn, -*.cqcbank.com, -*.csair.com, -*.csc108.com, -*.ctfile.com, -*.czbank.com, -*.duxiaoman.com, -*.e-chinalife.com, -*.eastmoney.com, -*.ebscn.com, -*.ecitic.com, -*.epicc.com.cn, -*.essencesecurities.com, -*.foundersc.com, -*.futuhk.com, -*.futunn.com, -*.gate.io, -*.gf.com.cn, -*.go189.cn, -*.gov.cn, -*.grcbank.com, -*.gtja.com, -*.guosen.com.cn, -*.helipay.com, -*.hfbank.com.cn, -*.hnair.com, -*.hsbank.com.cn, -*.htsc.com.cn, -*.htx.com, -*.hxb.com.cn, -*.ibkr.com, -*.interactivebrokers.com, -*.itiger.com, -*.jdpay.com, -*.jlbank.com.cn, -*.jr.jd.com, -*.jr.mi.com, -*.jrj.com, -*.jrj.com.cn, -*.jsbchina.cn, -*.kraken.com, -*.kucoin.com, -*.lakala.com, -*.mcloud.139.com, -*.metamask.io, -*.nbcb.com.cn, -*.newchinalife.com, -*.njcb.com.cn, -*.okx.com, -*.orientsec.com.cn, -*.pan.baidu.com, -*.pay.weixin.qq.com, -*.phantom.app, -*.picc.com.cn, -*.pingan.com, -*.pingan.com.cn, -*.psbc.com, -*.quark.cn, -*.shenzhentong.com, -*.sichuanair.com, -*.sinosig.com, -*.spdb.com.cn, -*.spdbccc.com.cn, -*.srcb.com, -*.swhysc.com, -*.taikang.com, -*.tenpay.com, -*.tenpay.com.cn, -*.thsi.cn, -*.tigerbrokers.com, -*.ts.net, -*.u51.com, -*.umetrip.com, -*.variflight.com, -*.wostore.cn, -*.xiamenair.com, -*.xueqiu.com, -*.ysepay.com, -*.z-bank.com, -*.zhongan.com, -119.29.29.*, -12306.cn, -account.amap.com, -alipay.com, -alipay.com.cn, -api-account.soulapp.cn, -api-pay.soulapp.cn, -cgbank.oss-cn-shenzhen.aliyuncs.com, -cloud.189.cn, -img.t.sinajs.cn, -pan.baidu.com, -pan.quark.cn, -pay.amap.com, -pcs.baidu.com, -security.wechat.com, -sso.ifanr.com, -audiobookpay.kuwo.cn, -musicpay.kuwo.cn, -tva1.sinaimg.cn, -tva2.sinaimg.cn, -tva3.sinaimg.cn, -tva4.sinaimg.cn, -tvax1.sinaimg.cn, -tvax2.sinaimg.cn, -tvax3.sinaimg.cn, -tvax4.sinaimg.cn, -us.sinaimg.cn, -video.weibocdn.com, -wallet.amap.com, -weixin110.qq.com, -ww1.sinaimg.cn, -ww2.sinaimg.cn, -ww3.sinaimg.cn, -ww4.sinaimg.cn, -wx1.sinaimg.cn, -wx2.sinaimg.cn, -wx3.sinaimg.cn, -wx4.sinaimg.cn, api.weibo.cn, mapi.weibo.cn, api.weibo.com, mapi.weibo.com, sdkapp.uve.weibo.com, wbapp.uve.weibo.com, sdkapp.mob.uve.weibo.com, wbapp.mob.uve.weibo.com, bootrealtime.uve.weibo.com, bootpreload.uve.weibo.com
+hostname = -www.google.com, -passport.weibo.cn, -login.sina.com.cn, -security.weibo.cn, -pay.weibo.cn, -account.bilibili.com, -passport.bilibili.com, -pay.bilibili.com, -account.zhihu.com, -*.alipay.com, -*.unionpay.com, -*.cmbchina.com, -*.icbc.com.cn, -*.icloud.com, -*.10010.cn, -*.10010.com, -*.10086.cn, -*.10jqka.com.cn, -*.115.com, -*.115cdn.com, -*.12306.cn, -*.189.cn, -*.51credit.com, -*.95504.net, -*.95508.com, -*.95516.com, -*.95598pay.com, -*.abchina.com, -*.abchina.com.cn, -*.aia.com.cn, -*.aibank.com, -*.airchina.com, -*.airchina.com.cn, -*.alipan.com, -*.alipay.com.cn, -*.aliyundrive.com, -*.antgroup.com, -*.apple.com, -*.apple.com.akadns.net, -*.bankcomm.cn, -*.bankcomm.com, -*.bankofbeijing.com.cn, -*.bestpay.com.cn, -*.binance.com, -*.binance.info, -*.bitget.com, -*.bnbstatic.com, -*.boc.cn, -*.bocd.com.cn, -*.bosc.cn, -*.bybit.com, -*.cbhb.com.cn, -*.ccb.com, -*.ceair.com, -*.cebbank.com, -*.cgbchina.com.cn, -*.cgws.com, -*.chinaeastair.com, -*.chinalife.com.cn, -*.chinamobile.com, -*.chinatelecom.com.cn, -*.chinaunicom.com, -*.cib.com.cn, -*.cibfintech.com, -*.cicc.com, -*.citicbank.com, -*.citics.com, -*.cmbc.com.cn, -*.cmschina.com, -*.coinbase.com, -*.cpic.com.cn, -*.cqcbank.com, -*.csair.com, -*.csc108.com, -*.ctfile.com, -*.czbank.com, -*.duxiaoman.com, -*.e-chinalife.com, -*.eastmoney.com, -*.ebscn.com, -*.ecitic.com, -*.epicc.com.cn, -*.essencesecurities.com, -*.foundersc.com, -*.futuhk.com, -*.futunn.com, -*.gate.io, -*.gf.com.cn, -*.go189.cn, -*.gov.cn, -*.grcbank.com, -*.gtja.com, -*.guosen.com.cn, -*.helipay.com, -*.hfbank.com.cn, -*.hnair.com, -*.hsbank.com.cn, -*.htsc.com.cn, -*.htx.com, -*.hxb.com.cn, -*.ibkr.com, -*.interactivebrokers.com, -*.itiger.com, -*.jdpay.com, -*.jlbank.com.cn, -*.jr.jd.com, -*.jr.mi.com, -*.jrj.com, -*.jrj.com.cn, -*.jsbchina.cn, -*.kraken.com, -*.kucoin.com, -*.lakala.com, -*.mcloud.139.com, -*.metamask.io, -*.nbcb.com.cn, -*.newchinalife.com, -*.njcb.com.cn, -*.okx.com, -*.orientsec.com.cn, -*.pan.baidu.com, -*.pay.weixin.qq.com, -*.phantom.app, -*.picc.com.cn, -*.pingan.com, -*.pingan.com.cn, -*.psbc.com, -*.quark.cn, -*.shenzhentong.com, -*.sichuanair.com, -*.sinosig.com, -*.spdb.com.cn, -*.spdbccc.com.cn, -*.srcb.com, -*.swhysc.com, -*.taikang.com, -*.tenpay.com, -*.tenpay.com.cn, -*.thsi.cn, -*.tigerbrokers.com, -*.ts.net, -*.u51.com, -flightstatus.umetrip.com, -mall.umetrip.com, -im.umetrip.com, -umehome.umetrip.com, -*.variflight.com, -*.wostore.cn, -*.xiamenair.com, -*.xueqiu.com, -*.ysepay.com, -*.z-bank.com, -*.zhongan.com, -119.29.29.*, -12306.cn, -account.amap.com, -alipay.com, -alipay.com.cn, -api-account.soulapp.cn, -api-pay.soulapp.cn, -cgbank.oss-cn-shenzhen.aliyuncs.com, -cloud.189.cn, -img.t.sinajs.cn, -pan.baidu.com, -pan.quark.cn, -pay.amap.com, -pcs.baidu.com, -security.wechat.com, -sso.ifanr.com, -audiobookpay.kuwo.cn, -musicpay.kuwo.cn, -tva1.sinaimg.cn, -tva2.sinaimg.cn, -tva3.sinaimg.cn, -tva4.sinaimg.cn, -tvax1.sinaimg.cn, -tvax2.sinaimg.cn, -tvax3.sinaimg.cn, -tvax4.sinaimg.cn, -us.sinaimg.cn, -video.weibocdn.com, -wallet.amap.com, -weixin110.qq.com, -ww1.sinaimg.cn, -ww2.sinaimg.cn, -ww3.sinaimg.cn, -ww4.sinaimg.cn, -wx1.sinaimg.cn, -wx2.sinaimg.cn, -wx3.sinaimg.cn, -wx4.sinaimg.cn, api.weibo.cn, mapi.weibo.cn, api.weibo.com, mapi.weibo.com, sdkapp.uve.weibo.com, wbapp.uve.weibo.com, sdkapp.mob.uve.weibo.com, wbapp.mob.uve.weibo.com, bootrealtime.uve.weibo.com, bootpreload.uve.weibo.com, api.m.jd.com, sns.umetrip.com, oss.umetrip.com
 skip_validating_cert = false
 ;passphrase =
 ;p12 =
