@@ -446,6 +446,8 @@ rules: #!replace
   - AND,((DOMAIN,xyst.yuanfudao.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,sns.umetrip.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,oss.umetrip.com),(NETWORK,udp),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,spclient.wg.spotify.com),(NETWORK,udp),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN-SUFFIX,spclient.spotify.com),(NETWORK,udp),(DST-PORT,443)),REJECT
 
   # 3. 国内关键连通性保护区（严格排在 Ads 之前，防止微信/微博/知乎/运营商一键登录转圈）
   - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
@@ -594,6 +596,18 @@ rules: #!replace
   - DOMAIN-SUFFIX,ad.amemv.com,广告过滤
   - DOMAIN-SUFFIX,ads.amemv.com,广告过滤
   - DOMAIN-SUFFIX,logbk.amemv.com,广告过滤
+  # Spotify 广告追踪与统计域 + 第三方 RTB/SSP 竞价联盟与万年历广告域（Stash MCP 实机抓包验证）
+  - DOMAIN,aet.spotify.com,广告过滤
+  - DOMAIN,adeventtracker.spotify.com,广告过滤
+  - DOMAIN,log.spotify.com,广告过滤
+  - DOMAIN-SUFFIX,ssp.iytcdn.com,广告过滤
+  - DOMAIN-SUFFIX,rtb.julang.taobao.com,广告过滤
+  - DOMAIN-SUFFIX,lingjuad.com,广告过滤
+  - DOMAIN-SUFFIX,billowlink.com,广告过滤
+  - DOMAIN,ad.51wnl-cq.com,广告过滤
+  - DOMAIN,adn.51wnl-cq.com,广告过滤
+  - DOMAIN,dspad.51wnl-cq.com,广告过滤
+  - DOMAIN,r.51wnl-cq.com,广告过滤
   - DOMAIN,crash2.zhihu.com,广告过滤
   - DOMAIN,mqtt.zhihu.com,广告过滤
   - DOMAIN,sugar.zhihu.com,广告过滤
@@ -794,6 +808,9 @@ http:
     # 航旅纵横（仅 sns rpid=1000019 开屏接口与 oss 广告素材；不解密 flightstatus/mall/im/umehome）
     - sns.umetrip.com
     - oss.umetrip.com
+    # Spotify（仅拦截 /ads/、/ad-logic/、/gabo-receiver-service/、/pendragon/ 静态广告与弹窗，不碰登录与音频 CDN）
+    - spclient.wg.spotify.com
+    - '*-spclient.spotify.com'
     # 闲鱼
     - acs.m.goofish.com
     # 拼多多
@@ -827,9 +844,18 @@ http:
     # 京东
     - >-
       ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=getWidgetV1052 - reject
-    # 航旅纵横开屏素材
+    # 航旅纵横开屏素材（兼容 Stash URL 显式 :443 端口）
     - >-
-      ^https?:\/\/oss\.umetrip\.com\/fs\/advert\/ - reject
+      ^https?:\/\/oss\.umetrip\.com(?::443)?\/fs\/advert\/ - reject
+    # Spotify 静态广告与推广弹窗拦截（零 JS）
+    - >-
+      ^https?:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/ads\/ - reject
+    - >-
+      ^https?:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/ad-logic\/ - reject
+    - >-
+      ^https?:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/gabo-receiver-service\/ - reject
+    - >-
+      ^https?:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/pendragon\/v\d+\/fetch - reject-dict
     # 淘宝
     - >-
       ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba\.advertisementservice\.getadv - reject-dict
@@ -996,7 +1022,7 @@ http:
         Content-Type: application/json;charset=utf-8
       text: '{"cached_ad":{"ads":[]},"ads":[],"ad":[],"show_push_splash_ad":false}'
     # 京东开屏接口 0ms 返回合法空 JSON（避免客户端解析失败回退本地缓存开屏）
-    - match: '^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=start\b'
+    - match: '^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action\?functionId=start\b'
       status-code: 200
       headers:
         Content-Type: application/json;charset=utf-8
@@ -1059,7 +1085,7 @@ http:
       max-size: 2097152
       timeout: 3
     - name: umetrip-splash
-      match: '^https?:\/\/(?:sns|home|umehome)\.umetrip\.com\/gateway\/api\/umetrip\/native$'
+      match: '^https?:\/\/(?:sns|home|umehome)\.umetrip\.com(?::443)?\/gateway\/api\/umetrip\/native$'
       type: request
       require-body: false
       timeout: 2

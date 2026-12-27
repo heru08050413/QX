@@ -206,12 +206,14 @@ def validate(c, is_merged=False):
 
     # 100% MITM-to-QUIC parity: every single MITM host must have UDP 443 blocked
     for mitm_host in c['http']['mitm']:
-        bare = mitm_host[2:] if mitm_host.startswith('*.') else mitm_host
-        expected_udp = (
-            f'AND,((DOMAIN-SUFFIX,{bare}),(NETWORK,udp),(DST-PORT,443)),REJECT'
-            if mitm_host.startswith('*.')
-            else f'AND,((DOMAIN,{bare}),(NETWORK,udp),(DST-PORT,443)),REJECT'
-        )
+        if mitm_host.startswith('*.'):
+            bare = mitm_host[2:]
+            expected_udp = f'AND,((DOMAIN-SUFFIX,{bare}),(NETWORK,udp),(DST-PORT,443)),REJECT'
+        elif mitm_host.startswith('*-'):
+            bare = mitm_host[2:]
+            expected_udp = f'AND,((DOMAIN-SUFFIX,{bare}),(NETWORK,udp),(DST-PORT,443)),REJECT'
+        else:
+            expected_udp = f'AND,((DOMAIN,{mitm_host}),(NETWORK,udp),(DST-PORT,443)),REJECT'
         assert expected_udp in rules, f'MITM host {mitm_host} missing UDP 443 QUIC block: {expected_udp}'
 
     assert rules.index('DOMAIN,dns.weixin.qq.com,DIRECT') < rules.index('RULE-SET,HTTPDNS,广告过滤')
@@ -254,11 +256,11 @@ def validate(c, is_merged=False):
     assert len(mitm_hosts) >= 40
     for host in mitm_hosts:
         h = str(host).lower()
-        assert '*' not in h or h == '*.googlevideo.com', f'unexpected wildcard MITM {host}'
+        assert '*' not in h or h in ('*.googlevideo.com', '*-spclient.spotify.com'), f'unexpected wildcard MITM {host}'
         for kw in FORBIDDEN_MITM_KEYWORDS:
             assert kw not in h, f'sensitive keyword {kw!r} in MITM host {host}'
 
-    assert len(http['url-rewrite']) == 70
+    assert len(http['url-rewrite']) == 74
     assert len(http['mock']) == 5
     for mk in http['mock']:
         re.compile(mk['match'])
