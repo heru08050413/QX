@@ -448,6 +448,7 @@ rules: #!replace
   - AND,((DOMAIN,oss.umetrip.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN,spclient.wg.spotify.com),(NETWORK,udp),(DST-PORT,443)),REJECT
   - AND,((DOMAIN-SUFFIX,spclient.spotify.com),(NETWORK,udp),(DST-PORT,443)),REJECT
+  - AND,((DOMAIN,ossgw.alicdn.com),(NETWORK,udp),(DST-PORT,443)),REJECT
 
   # 3. 国内关键连通性保护区（严格排在 Ads 之前，防止微信/微博/知乎/运营商一键登录转圈）
   - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
@@ -608,6 +609,13 @@ rules: #!replace
   - DOMAIN,adn.51wnl-cq.com,广告过滤
   - DOMAIN,dspad.51wnl-cq.com,广告过滤
   - DOMAIN,r.51wnl-cq.com,广告过滤
+  # 钉钉 / 阿里系 / Bing 漏网广告与追踪上报域（Stash MCP 实机抓包验证）
+  - DOMAIN,h-adashx.ut.dingtalk.com,广告过滤
+  - DOMAIN-SUFFIX,mmstat.com,广告过滤
+  - DOMAIN-SUFFIX,tdum.alibaba.com,广告过滤
+  - DOMAIN,fourier.alibaba.com,广告过滤
+  - DOMAIN,bat.bing.com,广告过滤
+  - DOMAIN,report.radio.cn,广告过滤
   - DOMAIN,crash2.zhihu.com,广告过滤
   - DOMAIN,mqtt.zhihu.com,广告过滤
   - DOMAIN,sugar.zhihu.com,广告过滤
@@ -750,6 +758,8 @@ rules: #!replace
 
   - RULE-SET,Microsoft,Microsoft
   - RULE-SET,Apple,Apple
+  # Apple APNs 推送段 (17.x.x.x:5223) 走 Apple 策略组默认直连，防止落入兜底代理增加延迟与唤醒耗电
+  - IP-CIDR,17.0.0.0/8,Apple,no-resolve
 
   # 7. 国内白名单 + IP 段（no-resolve 防 DNS 泄漏）+ 默认代理兜底
   - DOMAIN-SUFFIX,weibo.cn,DIRECT
@@ -811,6 +821,8 @@ http:
     # Spotify（仅拦截 /ads/、/ad-logic/、/gabo-receiver-service/、/pendragon/ 静态广告与弹窗，不碰登录与音频 CDN）
     - spclient.wg.spotify.com
     - '*-spclient.spotify.com'
+    # 钉钉 / 阿里系广告创意素材（仅拦 /creatives-assets/ 路径，不动正常静态资源）
+    - ossgw.alicdn.com
     # 闲鱼
     - acs.m.goofish.com
     # 拼多多
@@ -856,6 +868,9 @@ http:
       ^https?:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/gabo-receiver-service\/ - reject
     - >-
       ^https?:\/\/(?:[\w-]+-spclient|spclient\.wg)\.spotify\.com(?::443)?\/pendragon\/v\d+\/fetch - reject-dict
+    # 钉钉 / 阿里系广告创意素材拦截
+    - >-
+      ^https?:\/\/ossgw\.alicdn\.com(?::443)?\/creatives-assets\/ - reject
     # 淘宝
     - >-
       ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba\.advertisementservice\.getadv - reject-dict

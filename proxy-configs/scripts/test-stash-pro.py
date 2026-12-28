@@ -260,7 +260,7 @@ def validate(c, is_merged=False):
         for kw in FORBIDDEN_MITM_KEYWORDS:
             assert kw not in h, f'sensitive keyword {kw!r} in MITM host {host}'
 
-    assert len(http['url-rewrite']) == 74
+    assert len(http['url-rewrite']) == 75
     assert len(http['mock']) == 5
     for mk in http['mock']:
         re.compile(mk['match'])
