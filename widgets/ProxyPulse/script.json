@@ -1,0 +1,9 @@
+{
+  "name": "ProxyPulse",
+  "version": "1.0.0",
+  "description": "Stash + Loon 双模自动切换桌面小组件：专注展示家宽节点、Gemini、AI、YouTube、默认代理与流媒体的实时出口与延迟，零后台高频轮询，极简省电。",
+  "icon": "antenna.radiowaves.left.and.right",
+  "color": "#5E5CE6",
+  "entry": "index.tsx",
+  "runInApp": true
+}
