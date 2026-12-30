@@ -196,7 +196,7 @@ def validate(c, is_merged=False):
     assert refs == set(rps)
 
     # Critical ordering & safety invariants
-    assert sum(1 for r in rules if r.endswith(',REJECT-DROP')) == 12
+    assert sum(1 for r in rules if r.endswith(',REJECT-DROP')) == 15
     for host in ('googlevideo.com', 'youtube.com', 'youtubei.googleapis.com',
                  'youtubei-att.googleapis.com', 'ytimg.com', 'ggpht.com',
                  'api.zhihu.com', 'api.weibo.cn', 'sdkapp.uve.weibo.com',

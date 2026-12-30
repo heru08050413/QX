@@ -484,7 +484,7 @@ rules: #!replace
   - DOMAIN,wbapp.mob.uve.weibo.com,DIRECT
   - DOMAIN,bootrealtime.uve.weibo.com,DIRECT
   - DOMAIN,bootpreload.uve.weibo.com,DIRECT
-  - DOMAIN,dns.weibo.cn,广告过滤
+  - DOMAIN,dns.weibo.cn,REJECT-DROP
   - DOMAIN,adpinpai.video.weibocdn.com,广告过滤
   - DOMAIN-SUFFIX,d0.sinaimg.cn,广告过滤
   - DOMAIN-SUFFIX,d1.sinaimg.cn,广告过滤
@@ -584,6 +584,11 @@ rules: #!replace
   - DOMAIN,mllog.jd.com,广告过滤
   - DOMAIN,perf.m.jd.com,广告过滤
   - DOMAIN,anti-sdk-report.m.jd.com,广告过滤
+  - DOMAIN,union-click.jd.com,广告过滤
+  - DOMAIN,mars.jd.com,广告过滤
+  - DOMAIN,sdkfp.jd.com,广告过滤
+  - DOMAIN,waapdg.jd.com,广告过滤
+  - DOMAIN,anti-sdk-ccs-pre.m.jd.com,广告过滤
   - DOMAIN,adashx.m.taobao.com,广告过滤
   - DOMAIN,open.kuaishouzt.com,广告过滤
   # 抖音短剧 / 字节系纯广告与广告上报域（Stash MCP 真机实测验证：拦截 ads5-normal-*.zijieapi.com 等专用广告域，不影响 api5-normal 正剧接口与 douyinvod 视频流）
@@ -597,6 +602,10 @@ rules: #!replace
   - DOMAIN-SUFFIX,ad.amemv.com,广告过滤
   - DOMAIN-SUFFIX,ads.amemv.com,广告过滤
   - DOMAIN-SUFFIX,logbk.amemv.com,广告过滤
+  - DOMAIN,lf-leads-fe-scm.bytecdn.com,广告过滤
+  - DOMAIN,log0-misc-lf.amemv.com,REJECT-DROP
+  - DOMAIN,mon0-misc-lf.amemv.com,REJECT-DROP
+  - DOMAIN,f-log-mobile-ios.grammarly.io,广告过滤
   # Spotify 广告追踪与统计域 + 第三方 RTB/SSP 竞价联盟与万年历广告域（Stash MCP 实机抓包验证）
   - DOMAIN,aet.spotify.com,广告过滤
   - DOMAIN,adeventtracker.spotify.com,广告过滤
