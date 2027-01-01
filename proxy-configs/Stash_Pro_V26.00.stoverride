@@ -605,6 +605,7 @@ rules: #!replace
   - DOMAIN,lf-leads-fe-scm.bytecdn.com,广告过滤
   - DOMAIN,log0-misc-lf.amemv.com,REJECT-DROP
   - DOMAIN,mon0-misc-lf.amemv.com,REJECT-DROP
+  - DOMAIN,log.snssdk.com,REJECT-DROP
   - DOMAIN,f-log-mobile-ios.grammarly.io,广告过滤
   # Spotify 广告追踪与统计域 + 第三方 RTB/SSP 竞价联盟与万年历广告域（Stash MCP 实机抓包验证）
   - DOMAIN,aet.spotify.com,广告过滤
@@ -859,12 +860,12 @@ http:
     # 原生静态规则：不启动 JS 引擎、零外部依赖，集中清除 11 款国内 App 开屏/弹窗/水印
     # 微博
     - >-
-      ^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php) - reject
+      ^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/interface\/sdk(?::443)?\/(?:get-lbs-cell-info\.php|sdkconfig\.php) - reject
     - >-
-      ^https?:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/2\/(?:push\/active|client\/addlog_batch|logservice\/service) - reject
+      ^https?:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/2\/(?:push\/active|client\/addlog_batch|logservice(?::443)?\/service) - reject
     # 京东
     - >-
-      ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=getWidgetV1052 - reject
+      ^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action\?functionId=getWidgetV1052 - reject
     # 航旅纵横开屏素材（兼容 Stash URL 显式 :443 端口）
     - >-
       ^https?:\/\/oss\.umetrip\.com(?::443)?\/fs\/advert\/ - reject
@@ -882,165 +883,165 @@ http:
       ^https?:\/\/ossgw\.alicdn\.com(?::443)?\/creatives-assets\/ - reject
     # 淘宝
     - >-
-      ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba\.advertisementservice\.getadv - reject-dict
+      ^https?:\/\/acs\.m\.taobao\.com\/gw(?::443)?\/mtop\.alibaba\.advertisementservice\.getadv - reject-dict
     - >-
-      ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alimama\.etao\.config\.query\/.+?etao_advertise - reject-dict
+      ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alimama\.etao\.config\.query(?::443)?\/.+?etao_advertise - reject-dict
     - >-
-      ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alimusic\.common\.mobileservice\.startinit - reject-dict
+      ^https?:\/\/acs\.m\.taobao\.com\/gw(?::443)?\/mtop\.alimusic\.common\.mobileservice\.startinit - reject-dict
     - >-
-      ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.etao\.noah\.query\/.+tao_splash - reject-dict
+      ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.etao\.noah\.query(?::443)?\/.+tao_splash - reject-dict
     - >-
-      ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopadvertiseapi\.queryadvertise - reject-dict
+      ^https?:\/\/acs\.m\.taobao\.com\/gw(?::443)?\/mtop\.film\.mtopadvertiseapi\.queryadvertise - reject-dict
     - >-
-      ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.o2o\.ad\.gateway\.get - reject-dict
+      ^https?:\/\/acs\.m\.taobao\.com\/gw(?::443)?\/mtop\.o2o\.ad\.gateway\.get - reject-dict
     - >-
-      ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.taobao\.idle\.home\.welcome - reject-dict
+      ^https?:\/\/acs\.m\.taobao\.com\/gw(?::443)?\/mtop\.taobao\.idle\.home\.welcome - reject-dict
     - >-
-      ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.activity\.querytmsresources - reject-dict
+      ^https?:\/\/acs\.m\.taobao\.com\/gw(?::443)?\/mtop\.trip\.activity\.querytmsresources - reject-dict
     - >-
-      ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(volvo\.secondfloor\.getconfig|wireless\.home\.newface\.awesome\.get) - reject-dict
+      ^https?:\/\/guide-acs\.m\.taobao\.com\/gw(?::443)?\/mtop\.taobao\.(volvo\.secondfloor\.getconfig|wireless\.home\.newface\.awesome\.get) - reject-dict
     # 小红书
     - >-
-      ^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/surprisebox\/(?:get_style|open|submit_action) - reject-dict
+      ^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/surprisebox(?::443)?\/(?:get_style|open|submit_action) - reject-dict
     - >-
-      ^https?:\/\/www\.xiaohongshu\.com\/api\/marketing\/box\/trigger\? - reject-dict
+      ^https?:\/\/www\.xiaohongshu\.com\/api\/marketing\/box(?::443)?\/trigger\? - reject-dict
     - >-
-      ^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/guide\? - reject-dict
+      ^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/note(?::443)?\/guide\? - reject-dict
     - >-
-      ^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/detailfeed\/preload\? - reject-dict
+      ^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/detailfeed(?::443)?\/preload\? - reject-dict
     - >-
-      ^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/guide\/user_banner - reject-dict
+      ^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/guide(?::443)?\/user_banner - reject-dict
     - >-
-      ^https?:\/\/www\.xiaohongshu\.com\/api\/sns\/(v\d+\/ads\/resource|v\d+\/hey\/\w+\/hey_gallery) - reject-dict
+      ^https?:\/\/www\.xiaohongshu\.com\/api\/sns\/(v\d+\/ads\/resource|v\d+\/hey(?::443)?\/\w+\/hey_gallery) - reject-dict
     - >-
-      ^https?:\/\/ci\.xiaohongshu\.com\/system_config\/watermark - reject-img
+      ^https?:\/\/ci\.xiaohongshu\.com\/system_config(?::443)?\/watermark - reject-img
     # 知乎
     - >-
-      ^https:\/\/api\.zhihu\.com\/unlimited\/go\/my_card - reject
+      ^https:\/\/api\.zhihu\.com\/unlimited\/go(?::443)?\/my_card - reject
     - >-
-      ^https:\/\/api\.zhihu\.com\/ab\/api\/v1\/products\/zhihu\/platforms\/ios\/config - reject
+      ^https:\/\/api\.zhihu\.com\/ab\/api\/v1\/products\/zhihu\/platforms\/ios(?::443)?\/config - reject
     - >-
-      ^https:\/\/link\.zhihu\.com\/\?target=(?:https?)?(?:%3A|:)?(?:\/\/|%2F%2F)?(.*) http://$1 302
+      ^https:\/\/link\.zhihu\.com(?::443)?\/\?target=(?:https?)?(?:%3A|:)?(?:\/\/|%2F%2F)?(.*) http://$1 302
     - >-
-      ^https:\/\/www\.zhihu\.com\/api\/v4\/hot_recommendation - reject
+      ^https:\/\/www\.zhihu\.com\/api\/v4(?::443)?\/hot_recommendation - reject
     - >-
-      ^https:\/\/www\.zhihu\.com\/api\/v4\/mcn\/v2\/linkcards\? - reject
+      ^https:\/\/www\.zhihu\.com\/api\/v4\/mcn\/v2(?::443)?\/linkcards\? - reject
     - >-
-      ^https:\/\/www\.zhihu\.com\/api\/v4/(?:answers|questions)\/\d+/related-readings - reject
+      ^https:\/\/www\.zhihu\.com\/api(?::443)?\/v4/(?:answers|questions)\/\d+/related-readings - reject
     - >-
-      ^https:\/\/www\.zhihu\.com\/commercial_api\/banners_v3\/mobile_banner - reject
+      ^https:\/\/www\.zhihu\.com\/commercial_api\/banners_v3(?::443)?\/mobile_banner - reject
     - >-
-      ^https:\/\/zhuanlan\.zhihu\.com\/api\/articles\/\d+\/recommendation - reject
+      ^https:\/\/zhuanlan\.zhihu\.com\/api\/articles(?::443)?\/\d+\/recommendation - reject
     - >-
-      ^https:\/\/zhstatic\.zhihu\.com\/brand-ad - reject
+      ^https:\/\/zhstatic\.zhihu\.com(?::443)?\/brand-ad - reject
     - >-
-      ^https:\/\/api\.zhihu\.com\/commercial_api\/(?:answer\/\d+\/bottom-v2|article\/\d+\/bottom-v2|banners_v3\/app_topstory_banner|launch_v2|real_time_launch_v2) - reject-dict
+      ^https:\/\/api\.zhihu\.com\/commercial_api\/(?:answer(?::443)?\/\d+\/bottom-v2|article\/\d+\/bottom-v2|banners_v3\/app_topstory_banner|launch_v2|real_time_launch_v2) - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/content-distribution-core\/bubble\/common\/settings - reject-dict
+      ^https:\/\/api\.zhihu\.com\/content-distribution-core\/bubble\/common(?::443)?\/settings - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/(?:moments\/lastread|drama\/hot-drama-list) - reject-dict
+      ^https:\/\/api\.zhihu\.com\/(?:moments\/lastread|drama(?::443)?\/hot-drama-list) - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/root\/window - reject-dict
+      ^https:\/\/api\.zhihu\.com\/root(?::443)?\/window - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/(?:bazaar\/float_window|market\/popovers_v2) - reject-dict
+      ^https:\/\/api\.zhihu\.com\/(?:bazaar\/float_window|market(?::443)?\/popovers_v2) - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/me\/guides - reject-dict
+      ^https:\/\/api\.zhihu\.com\/me(?::443)?\/guides - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/search\/(hot_search|preset_words) - reject-dict
+      ^https:\/\/api\.zhihu\.com\/search(?::443)?\/(hot_search|preset_words) - reject-dict
     - >-
-      ^https:\/\/www\.zhihu\.com\/api\/v4\/search\/related_queries\/(?:article|answer)\/\d+ - reject-dict
+      ^https:\/\/www\.zhihu\.com\/api\/v4\/search\/related_queries\/(?:article|answer)(?::443)?\/\d+ - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/comment_v5\/(?:articles|answers)\/\d+\/list-headers - reject-dict
+      ^https:\/\/api\.zhihu\.com\/comment_v5\/(?:articles|answers)(?::443)?\/\d+\/list-headers - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/prague\/related_suggestion_native\/feed\? - reject-dict
+      ^https:\/\/api\.zhihu\.com\/prague\/related_suggestion_native(?::443)?\/feed\? - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/v5\.1\/topics\/answer\/\d+\/relation - reject-dict
+      ^https:\/\/api\.zhihu\.com\/v5\.1\/topics\/answer(?::443)?\/\d+\/relation - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/ad-style-service\/request - reject-dict
+      ^https:\/\/api\.zhihu\.com\/ad-style-service(?::443)?\/request - reject-dict
     - >-
-      ^https:\/\/appcloud2\.zhihu\.com\/v3\/resource\?group_name=mp - reject-dict
+      ^https:\/\/appcloud2\.zhihu\.com\/v3(?::443)?\/resource\?group_name=mp - reject-dict
     - >-
-      ^https:\/\/api\.zhihu\.com\/distribute\/rhea\/qa_ad_card\/h5\/recommendation\? - reject-dict
+      ^https:\/\/api\.zhihu\.com\/distribute\/rhea\/qa_ad_card\/h5(?::443)?\/recommendation\? - reject-dict
     # 乐播投屏
     - >-
-      ^https?:\/\/rp\.hpplay\.cn\/logouts - reject
+      ^https?:\/\/rp\.hpplay\.cn(?::443)?\/logouts - reject
     # 高德地图
     - >-
-      ^https?:\/\/m5\.amap\.com\/ws\/valueadded\/ - reject
+      ^https?:\/\/m5\.amap\.com\/ws\/valueadded(?::443)?\/ - reject
     - >-
-      ^https?:\/\/m5\.amap\.com\/ws\/shield\/dsp\/app\/startup\/init\? - reject-dict
+      ^https?:\/\/m5\.amap\.com\/ws\/shield\/dsp\/app\/startup(?::443)?\/init\? - reject-dict
     - >-
       ^https?://optimus-ads.amap.com/uploadimg/[a-zA-Z0-9]+.gif - reject-200
     - >-
-      ^https?:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama\/splash_screen - reject-200
+      ^https?:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama(?::443)?\/splash_screen - reject-200
     # 汽车之家
     - >-
-      ^https?:\/\/adproxy\.autohome\.com\.cn\/AdvertiseService\/ - reject-img
+      ^https?:\/\/adproxy\.autohome\.com\.cn\/AdvertiseService(?::443)?\/ - reject-img
     - >-
-      ^https?:\/\/app2\.autoimg\.cn\/apppdfs\/ - reject-img
+      ^https?:\/\/app2\.autoimg\.cn\/apppdfs(?::443)?\/ - reject-img
     # 网易有道词典
     - >-
-      ^https?:\/\/dict\.youdao\.com\/course\/tab\/translateTab - reject-dict
+      ^https?:\/\/dict\.youdao\.com\/course\/tab(?::443)?\/translateTab - reject-dict
     - >-
-      ^https?:\/\/api-overmind\.youdao\.com\/openapi\/get\/luna\/dict\/dict-mobile\/prod\/dictCommonConfig - reject-dict
+      ^https?:\/\/api-overmind\.youdao\.com\/openapi\/get\/luna\/dict\/dict-mobile\/prod(?::443)?\/dictCommonConfig - reject-dict
     - >-
-      ^https?:\/\/cdke\.youdao\.com\/course3\/recommend\/dict\/startup - reject-dict
+      ^https?:\/\/cdke\.youdao\.com\/course3\/recommend\/dict(?::443)?\/startup - reject-dict
     - >-
-      ^https?:\/\/dict\.youdao\.com\/commonsearch - reject-dict
+      ^https?:\/\/dict\.youdao\.com(?::443)?\/commonsearch - reject-dict
     - >-
-      ^https?:\/\/dict\.youdao\.com\/vip\/activity\/couponinfo - reject-dict
+      ^https?:\/\/dict\.youdao\.com\/vip\/activity(?::443)?\/couponinfo - reject-dict
     - >-
-      ^https?:\/\/dict\.youdao\.com\/dictusertask\/system - reject-dict
+      ^https?:\/\/dict\.youdao\.com\/dictusertask(?::443)?\/system - reject-dict
     - >-
-      ^https?:\/\/dictvip-business\.youdao\.com\/home\/ad - reject-dict
+      ^https?:\/\/dictvip-business\.youdao\.com\/home(?::443)?\/ad - reject-dict
     - >-
-      ^https?:\/\/dsp-impr2\.youdao\.com\/adload - reject-200
+      ^https?:\/\/dsp-impr2\.youdao\.com(?::443)?\/adload - reject-200
     - >-
-      ^https?:\/\/impservice\.dictapp\.youdao\.com\/imp\/request - reject-img
+      ^https?:\/\/impservice\.dictapp\.youdao\.com\/imp(?::443)?\/request - reject-img
     - >-
-      ^https?:\/\/oral\.youdao\.com\/oral\/adInfo - reject-img
+      ^https?:\/\/oral\.youdao\.com\/oral(?::443)?\/adInfo - reject-img
     # 拼多多
     - >-
-      ^https?:\/\/api\.(pinduoduo|yangkeduo)\.com\/api\/cappuccino\/splash - reject
+      ^https?:\/\/api\.(pinduoduo|yangkeduo)\.com\/api\/cappuccino(?::443)?\/splash - reject
     - >-
-      ^https?:\/\/api\.pinduoduo\.com\/api\/aquarius\/hungary\/global\/homepage\? - reject-dict
+      ^https?:\/\/api\.pinduoduo\.com\/api\/aquarius\/hungary\/global(?::443)?\/homepage\? - reject-dict
     # 闲鱼
     - >-
-      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend\/1\.0 - reject
+      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend(?::443)?\/1\.0 - reject
     - >-
-      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.item\.search\.activate\/2\.0 - reject-dict
+      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.item\.search\.activate(?::443)?\/2\.0 - reject-dict
     - >-
-      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.discover\/1\.0 - reject-dict
+      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.discover(?::443)?\/1\.0 - reject-dict
     - >-
-      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.resell\.recommendorhotcate\/1\.0 - reject-dict
+      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.resell\.recommendorhotcate(?::443)?\/1\.0 - reject-dict
     - >-
-      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.idle\.coin\.nextfresh\/1\.0 - reject-dict
+      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.idle\.coin\.nextfresh(?::443)?\/1\.0 - reject-dict
     - >-
-      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.buy\.feeds - reject-dict
+      ^https:\/\/acs\.m\.goofish\.com\/gw(?::443)?\/mtop\.taobao\.idle\.item\.buy\.feeds - reject-dict
     - >-
-      ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads - reject-dict
+      ^https:\/\/acs\.m\.goofish\.com\/gw(?::443)?\/mtop\.taobao\.idlecommerce\.splash\.ads - reject-dict
     # 猿辅导
     - >-
-      ^https?:\/\/xyst\.yuanfudao\.com\/iphone\/splashesV\d - reject-200
+      ^https?:\/\/xyst\.yuanfudao\.com\/iphone(?::443)?\/splashesV\d - reject-200
 
   mock:
     # 微博冷/热启动开屏与预加载接口 0ms 本地秒回空广告 + 24 小时免打扰（不访问远端广告服务器）
-    - match: '^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/interface\/sdk\/sdkad\.php'
+    - match: '^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/interface\/sdk(?::443)?\/sdkad\.php'
       status-code: 200
       headers:
         Content-Type: application/json;charset=utf-8
       text: '{"needlocation":false,"show_push_splash_ad":false,"code":200,"background_delay_display_time":86400000,"last_ad_show_interval":86400000,"ads":[]}OK'
-    - match: '^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/wbapplua\/wbpullad\.lua'
+    - match: '^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/wbapplua(?::443)?\/wbpullad\.lua'
       status-code: 200
       headers:
         Content-Type: application/json;charset=utf-8
       text: '{"cached_ad":{"ads":[]},"ads":[],"ad":[],"show_push_splash_ad":false}'
-    - match: '^https?:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/2\/(?:!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)|ad\/(?:preload|realtime|weibointl))'
+    - match: '^https?:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/2\/(?:!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)|ad(?::443)?\/(?:preload|realtime|weibointl))'
       status-code: 200
       headers:
         Content-Type: application/json;charset=utf-8
       text: '{"cached_ad":{"ads":[]},"ads":[],"ad":[],"show_push_splash_ad":false}'
-    - match: '^https?:\/\/boot(?:realtime|preload)\.uve\.weibo\.com\/v\d+\/ad\/'
+    - match: '^https?:\/\/boot(?:realtime|preload)\.uve\.weibo\.com\/v\d+\/ad(?::443)?\/'
       status-code: 200
       headers:
         Content-Type: application/json;charset=utf-8
@@ -1055,55 +1056,55 @@ http:
   script:
     # ---- 1. 国内 App 开屏与信息流净化（内嵌 payload，零外部脚本下载）----
     - name: stash-pro-ads
-      match: '^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/(?:interface\/sdk\/sdkad\.php|wbapplua\/wbpullad\.lua)'
+      match: '^https?:\/\/(?:sdk|wb)app\.(?:mob\.)?uve\.weibo\.com\/(?:interface\/sdk\/sdkad\.php|wbapplua(?::443)?\/wbpullad\.lua)'
       type: response
       require-body: true
       max-size: 2097152
       timeout: 3
     - name: stash-pro-ads
-      match: '^https?:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/2\/(?:!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)|ad\/(?:preload|realtime|weibointl))'
+      match: '^https?:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/2\/(?:!\/client\/(?:wbpullad|sdkad|splash|launch|openscreen)|ad(?::443)?\/(?:preload|realtime|weibointl))'
       type: response
       require-body: true
       max-size: 2097152
       timeout: 3
     - name: stash-pro-ads
-      match: '^https?:\/\/boot(?:realtime|preload)\.uve\.weibo\.com\/v\d+\/ad\/'
+      match: '^https?:\/\/boot(?:realtime|preload)\.uve\.weibo\.com\/v\d+\/ad(?::443)?\/'
       type: response
       require-body: true
       max-size: 2097152
       timeout: 3
     - name: stash-pro-ads
-      match: '^https:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)\/\d+\/(?:groups\/timeline|statuses\/(?:unread|friends\/timeline|friends_timeline|video_timeline|container_timeline(?:_hot|_unread)?)|search\/container_timeline)(?:\?|$)'
+      match: '^https:\/\/(?:m?api|sub|we)\.weibo\.c(?:n|om)(?::443)?\/\d+\/(?:groups\/timeline|statuses\/(?:unread|friends\/timeline|friends_timeline|video_timeline|container_timeline(?:_hot|_unread)?)|search\/container_timeline)(?:\?|$)'
       type: response
       require-body: true
       max-size: 2097152
       timeout: 3
     - name: stash-pro-ads
-      match: '^https:\/\/api\.zhihu\.com\/(?:topstory\/(?:recommend|hot-lists\/total)|next-bff|next-data|next-render)(?:\?|$|\/)'
+      match: '^https:\/\/api\.zhihu\.com\/(?:topstory\/(?:recommend|hot-lists\/total)|next-bff|next-data|next-render)(?:\?|$|(?::443)?\/)'
       type: response
       require-body: true
       max-size: 2097152
       timeout: 3
     - name: stash-pro-ads
-      match: '^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v[12]\/(?:homefeed|search\/notes|system_service\/splash_config)(?:\?|$)'
+      match: '^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v[12]\/(?:homefeed|search\/notes|system_service(?::443)?\/splash_config)(?:\?|$)'
       type: response
       require-body: true
       max-size: 2097152
       timeout: 3
     - name: stash-pro-ads
-      match: '^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(?:cloudvideo\.video\.query|wireless\.home\.splash\.awesome\.get)'
+      match: '^https?:\/\/guide-acs\.m\.taobao\.com\/gw(?::443)?\/mtop\.taobao\.(?:cloudvideo\.video\.query|wireless\.home\.splash\.awesome\.get)'
       type: response
       require-body: true
       max-size: 2097152
       timeout: 3
     - name: stash-pro-ads
-      match: '^https?:\/\/poplayer\.template\.alibaba\.com\/\w+\.json'
+      match: '^https?:\/\/poplayer\.template\.alibaba\.com(?::443)?\/\w+\.json'
       type: response
       require-body: true
       max-size: 2097152
       timeout: 3
     - name: stash-pro-ads
-      match: '^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=start(?:&|$)'
+      match: '^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action\?functionId=start(?:&|$)'
       type: response
       require-body: true
       max-size: 2097152
@@ -1117,7 +1118,7 @@ http:
     # ---- 2. YouTube 去广告 / 画中画 / 隐藏上传按钮（Maasea 锁定提交；实验性，含第三方 Worker 转发依赖）----
     # 若真机播放异常，可临时注释下面 3 条 yt-* hook 与上方 YouTube 2 个 mitm 域排查，不影响主分流与开屏去广告。
     - name: yt-response
-      match: '^https:\/\/youtubei\.googleapis\.com\/(youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config))(\?(.*))?$'
+      match: '^https:\/\/youtubei\.googleapis\.com\/(youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account(?::443)?\/get_setting|get_watch|log_event|config))(\?(.*))?$'
       type: response
       require-body: true
       binary-mode: true
@@ -1125,7 +1126,7 @@ http:
       timeout: 10
       argument: '{"captionLang":"off","blockUpload":true,"blockImmersive":true,"blockShorts":false,"debug":false}'
     - name: yt-request
-      match: '^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&ack.*'
+      match: '^https?:\/\/[\w-]+\.googlevideo\.com(?::443)?\/initplayback.+&ack.*'
       type: request
       require-body: true
       binary-mode: true
@@ -1133,7 +1134,7 @@ http:
       timeout: 10
       argument: '{"captionLang":"off"}'
     - name: yt-request
-      match: '^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event'
+      match: '^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1(?::443)?\/log_event'
       type: request
       require-body: true
       binary-mode: true
